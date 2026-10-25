@@ -100,9 +100,11 @@ class MessageEventService extends AbstractService
                 case 'policy_rejection':
                 case 'out_of_band':
                 case 'generation_rejection':
-                case 'spam_complaint':
                     $action = $this->processBounce($event);
                     // bounce
+                    break;
+                case 'spam_complaint':
+                    $action = $this->processSpamComplaint($event);
                     break;
                 case 'list_unsubscribe':
                 case 'link_unsubscribe':
@@ -300,6 +302,41 @@ class MessageEventService extends AbstractService
                 $this->stopAllNonTransactional($emailStopper);
             }
         }
+
+        return 'unsubscribe';
+    }
+
+    /**
+     * A recipient marked one of our emails as spam.
+     *
+     * This used to go through processBounce(), which took no action: a complaint carries no
+     * bounce_class, so it parsed as 0, which is no BounceClass case, and the event was logged as
+     * 'unknown' with nothing done. SparkPost suppresses the address on its side, so the member
+     * stopped getting mail while the forum kept trying to send it.
+     *
+     * The answer is to stop non-transactional mail only, whichever kind of email was complained
+     * about. A complaint is a blunt instrument - often "I don't want this newsletter" - and
+     * stopping transactional mail too would cut the member off from password resets and their
+     * own watched content on one click. The transactional flag is deliberately not consulted:
+     * SparkPost marks a complaint about a digest the same way it marks one about a reply alert.
+     *
+     * Whether a complaint should do more than this is an open question - see CLAUDE.md.
+     */
+    public function processSpamComplaint(ParsedMessage $event)
+    {
+        $user = $event->user;
+        $user_id = $user->user_id;
+        $username = $user->username;
+        $campaign = $event->campaign;
+        $transactional = $event->transactional;
+        $bounceDate = $event->date;
+
+        $this->info("Processing spam complaint", compact('user_id', 'username', 'campaign', 'transactional', 'bounceDate'));
+
+        /** @var EmailStopService $emailStopper */
+        $emailStopper = $this->app->service(EmailStopService::class, $user);
+
+        $this->stopAllNonTransactional($emailStopper);
 
         return 'unsubscribe';
     }

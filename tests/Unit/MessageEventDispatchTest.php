@@ -1,6 +1,7 @@
 <?php namespace Tests\Unit;
 
 use Hampel\SparkPostMail\EmailBounce\ParsedMessage;
+use Hampel\SparkPostMail\Entity\MessageEvent;
 use Hampel\SparkPostMail\Service\MessageEventService;
 use Mockery as m;
 use Tests\TestCase;
@@ -77,8 +78,120 @@ class MessageEventDispatchTest extends TestCase
 			'policy_rejection'     => ['policy_rejection'],
 			'out_of_band'          => ['out_of_band'],
 			'generation_rejection' => ['generation_rejection'],
-			'spam_complaint'       => ['spam_complaint'],
 		];
+	}
+
+	/**
+	 * Driven from a captured SparkPost payload rather than a hand-built event, because the shape
+	 * of the real payload is the whole defect this replaced. A complaint carries no bounce_class,
+	 * so it parses as 0, and while spam_complaint was routed through processBounce() that meant
+	 * 'unknown' and no action at all. The old test here set bounceClass = 10 first, a value no
+	 * complaint has, and so proved the routing while hiding what actually happened.
+	 *
+	 * The database is mocked so parseEvent()'s user lookup finds nobody, rather than whoever the
+	 * development forum happens to hold; the subclass then supplies the member, which is the one
+	 * thing a fixture cannot.
+	 */
+	public function test_a_real_spam_complaint_stops_non_transactional_mail_only()
+	{
+		// before mockDatabase(): building a User reads its column defaults through the database
+		$user = $this->event('spam_complaint')->user;
+
+		$this->mockDatabase(function ($mock)
+		{
+			$noRow = m::mock(\XF\Db\AbstractStatement::class);
+			$noRow->allows()->fetchAliasGrouped()->andReturns(false);
+
+			$mock->allows()->query(m::any())->andReturns($noRow);
+			$mock->shouldIgnoreMissing();
+		});
+
+		$payload = $this->complaintPayload();
+		$this->assertArrayNotHasKey('bounce_class', $payload, 'the fixture no longer has the real shape');
+		$this->assertSame('1', $payload['transactional'], 'the fixture no longer has the real shape');
+
+		$this->mockRepository('Hampel\SparkPostMail:MessageEvent', function ($mock)
+		{
+			$mock->expects()->logBounceMessage(
+				m::any(), 'spam_complaint', 'unsubscribe', 1, 'recipient@example.com', m::any(), 0, m::any()
+			);
+		});
+
+		$service = new class($this->app(), $user) extends MessageEventService {
+			public function __construct(\XF\App $app, protected \XF\Entity\User $member)
+			{
+				parent::__construct($app);
+			}
+
+			public function processEvent(ParsedMessage $event)
+			{
+				$event->user = $this->member;
+				return parent::processEvent($event);
+			}
+		};
+
+		$this->mockService('XF:User\EmailStopService', function ($mock)
+		{
+			$mock->expects()->stopMailingList()->once();
+			$mock->shouldNotReceive('stop', 'stopAll');
+		});
+
+		$event = $this->app()->em()->create(MessageEvent::class);
+		$event->setTrusted('event_id', str_repeat('0', 32));
+		$event->setTrusted('type', 'spam_complaint');
+		$event->setTrusted('recipient', $payload['rcpt_to']);
+		$event->setTrusted('timestamp', \XF::$time);
+		$event->setTrusted('payload', $payload);
+
+		$service->parseEvent($event);
+	}
+
+	/**
+	 * SparkPost marks a complaint about a digest the same way it marks one about a reply alert, so
+	 * the transactional flag must not change the answer - and in particular must not reach
+	 * processUnsubscribe()'s transactional branch, whose fallback is stopAll().
+	 */
+	#[DataProvider('transactionalFlags')]
+	public function test_a_spam_complaint_ignores_the_transactional_flag(bool $transactional)
+	{
+		$service = $this->app()->service(MessageEventService::class);
+
+		$this->mockService('XF:User\EmailStopService', function ($mock)
+		{
+			$mock->expects()->stopMailingList()->once();
+			$mock->shouldNotReceive('stop', 'stopAll');
+		});
+
+		$this->expectLoggedAction('unsubscribe');
+
+		$event = $this->event('spam_complaint');
+		$event->transactional = $transactional;
+		$event->campaign = 'watched_thread_reply';
+
+		$service->processEvent($event);
+	}
+
+	public static function transactionalFlags(): array
+	{
+		return [
+			'transactional'     => [true],
+			'non-transactional' => [false],
+		];
+	}
+
+	protected function complaintPayload(): array
+	{
+		$samples = json_decode(file_get_contents(dirname(__DIR__) . '/mock/message-event-samples.json'), true);
+
+		foreach (new \RecursiveIteratorIterator(new \RecursiveArrayIterator($samples), \RecursiveIteratorIterator::SELF_FIRST) AS $value)
+		{
+			if (is_array($value) && ($value['type'] ?? null) === 'spam_complaint')
+			{
+				return $value;
+			}
+		}
+
+		$this->fail('no spam_complaint in message-event-samples.json');
 	}
 
 	#[DataProvider('unsubscribeTypes')]

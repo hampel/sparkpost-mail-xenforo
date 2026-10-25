@@ -222,6 +222,36 @@ decided about and fails on the bump that adds one, naming the decision.
 `test_every_bounce_class_the_package_knows_can_be_processed` still walks every code, but with the
 default arm in place it no longer detects a new classification by itself.
 
+### A spam complaint stops non-transactional mail, whatever was complained about
+
+`spam_complaint` has its own handler, `processSpamComplaint()`, which calls
+`stopAllNonTransactional()` and nothing else. The transactional flag is deliberately not consulted:
+a complaint is a blunt instrument, usually "I don't want this newsletter", and stopping
+transactional mail too would cut the member off from password resets and their own watched content
+on one click. Decided by Simon on 2026-10-26.
+
+**Up to 5.1.0 a complaint did nothing at all, and it read as though it was a bounce.** It was routed
+through `processBounce()`, but a complaint carries no `bounce_class`: every captured payload in
+`tests/mock/` has `fbtype: abuse` and no class, so it parsed as `0`, which is no `BounceClass` case,
+and the event was logged as `unknown` with no action. SparkPost suppresses a complaining address on
+its side, so the member stopped getting mail while the forum kept trying to send it and nothing
+here recorded why. The test that covered it set `bounceClass = 10` first, a value no complaint has,
+so it proved the routing and hid the behaviour. Its replacement,
+`test_a_real_spam_complaint_stops_non_transactional_mail_only`, drives the real payload shape.
+
+**This is a first answer, not a settled one — revisit it.** Open questions for a future cycle:
+
+- whether a complaint about a *transactional* email should also stop that content type, using the
+  same campaign-prefix map as `processUnsubscribe()`, so a complaint about watched-thread alerts
+  stops watched-thread alerts;
+- whether repeated complaints from one member, or a burst of them across the forum, should be
+  surfaced to an administrator rather than only logged — a burst usually means a mail type is
+  being sent to people who did not expect it, which is a sender-reputation problem;
+- whether the bounce log should record the complaint as its own action rather than as
+  `unsubscribe`, so complaints can be counted separately from voluntary unsubscribes;
+- what SparkPost's `fbtype` values other than `abuse` (`fraud`, `virus`, `not-spam`, `other`) should
+  do, since all of them currently take the same path.
+
 ### The mail transport must never resolve the logger while it is being built
 
 `SubContainer\SparkPost` binds `log` to a `Log\LazyLogger` and passes **that** to
