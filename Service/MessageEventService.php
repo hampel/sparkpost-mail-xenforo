@@ -71,6 +71,7 @@ class MessageEventService extends AbstractService
         $parsed->campaign = $payload['campaign_id'] ?? null;
         $parsed->meta = $payload['rcpt_meta'] ?? null;
         $parsed->subject = $payload['subject'] ?? '';
+        $parsed->transmissionId = $payload['transmission_id'] ?? null;
 
         $this->info("Message event", $parsed->toArray());
 
@@ -92,7 +93,13 @@ class MessageEventService extends AbstractService
     {
         $action = null;
 
-        if (isset($event->user))
+        if ($event->messageType === 'generation_failure')
+        {
+            // before the member lookup matters: the failure is ours, not the recipient's, and is
+            // worth reporting whether or not the address belongs to a member
+            $action = $this->processGenerationFailure($event);
+        }
+        else if (isset($event->user))
         {
             switch ($event->messageType)
             {
@@ -117,7 +124,6 @@ class MessageEventService extends AbstractService
                 case 'open':
                 case 'initial_open':
                 case 'click':
-                case 'generation_failure':
                     // ignore ... shouldn't be getting these anyway!
                     $action = 'ignore';
                     break;
@@ -339,6 +345,35 @@ class MessageEventService extends AbstractService
         $this->stopAllNonTransactional($emailStopper);
 
         return 'unsubscribe';
+    }
+
+    /**
+     * SparkPost accepted a transmission and then could not render it, so the email was never sent.
+     *
+     * Nothing is done to the member: the recipient did nothing wrong, and this is not a bounce, so
+     * it must not reach processBounce() the way generation_rejection does. It is logged at warning
+     * because nothing else will say so - until 5.1.1 the type was not even fetched, and the only
+     * way anyone learned of a failed send was by reading SparkPost's dashboard.
+     *
+     * The usual cause is template syntax in the body. SparkPost runs its template language over
+     * inline content whether or not substitution data is sent, so member content that reaches an
+     * email - a post quoted in a digest or a notification - can contain something it tries to
+     * evaluate. The reason SparkPost gives names the line and the construct.
+     *
+     * The recipient's address is deliberately not in the log line; user_id identifies the member,
+     * and the bounce log row carries the address for anyone who needs it.
+     */
+    public function processGenerationFailure(ParsedMessage $event)
+    {
+        $this->warning("SparkPost could not generate a message - it was not sent", [
+            'user_id' => isset($event->user) ? $event->user->user_id : null,
+            'campaign' => $event->campaign,
+            'transactional' => $event->transactional,
+            'transmission_id' => $event->transmissionId,
+            'reason' => $event->reason,
+        ]);
+
+        return 'ignore';
     }
 
     public function stopAllNonTransactional(EmailStopService $emailStopper)

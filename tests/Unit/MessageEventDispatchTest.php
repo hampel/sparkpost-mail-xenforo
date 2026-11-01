@@ -37,7 +37,49 @@ class MessageEventDispatchTest extends TestCase
 			'open'                => ['open'],
 			'initial_open'        => ['initial_open'],
 			'click'               => ['click'],
-			'generation_failure'  => ['generation_failure'],
+		];
+	}
+
+	/**
+	 * A send SparkPost could not render is reported, and nothing is done to the member - the
+	 * failure is in the content, not in their address. Until 5.1.1 this type was in the ignored
+	 * list above and was not even fetched, so a failed send was visible only on SparkPost's
+	 * dashboard.
+	 */
+	#[DataProvider('generationFailureRecipients')]
+	public function test_a_generation_failure_warns_and_takes_no_action(bool $member)
+	{
+		$logger = $this->recordingLogger();
+
+		$this->expectLoggedAction('ignore');
+
+		// no bounce processor and no email stopper are mocked - reaching either handler errors
+		$event = $this->event('generation_failure');
+		$event->user = $member ? $event->user : null;
+		$event->campaign = 'activity_summary';
+		$event->transactional = true;
+		$event->transmissionId = '7208279462158093431';
+		$event->reason = "554 5.3.3 [internal] Error while rendering part text: line 102: "
+			. "substitution value 'contact' did not exist or was null";
+
+		$this->app()->service(MessageEventService::class)->processEvent($event);
+
+		$warnings = array_values(array_filter($logger->records, fn($r) => $r[0] === 'warning'));
+
+		$this->assertCount(1, $warnings, 'a generation failure must not be silent');
+		$this->assertSame('SparkPost could not generate a message - it was not sent', $warnings[0][1]);
+		$this->assertSame($member ? 1 : null, $warnings[0][2]['user_id']);
+		$this->assertSame('activity_summary', $warnings[0][2]['campaign']);
+		$this->assertSame('7208279462158093431', $warnings[0][2]['transmission_id']);
+		$this->assertStringContainsString("substitution value 'contact'", $warnings[0][2]['reason']);
+		$this->assertNotContains('probe@example.com', $warnings[0][2], 'log the user_id, not the address');
+	}
+
+	public static function generationFailureRecipients(): array
+	{
+		return [
+			'a member'     => [true],
+			'not a member' => [false],
 		];
 	}
 
@@ -240,6 +282,22 @@ class MessageEventDispatchTest extends TestCase
 		$event->recipient = 'stranger@example.com';
 
 		$this->app()->service(MessageEventService::class)->processEvent($event);
+	}
+
+	protected function recordingLogger(): \Psr\Log\AbstractLogger
+	{
+		$logger = new class extends \Psr\Log\AbstractLogger {
+			public array $records = [];
+
+			public function log($level, $message, array $context = []): void
+			{
+				$this->records[] = [$level, $message, $context];
+			}
+		};
+
+		$this->swap('sparkpostmail.log', $logger);
+
+		return $logger;
 	}
 
 	protected function expectLoggedAction(string $action): void

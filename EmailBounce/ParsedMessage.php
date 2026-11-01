@@ -12,6 +12,7 @@ class ParsedMessage
 	public $campaign;
 	public $meta;
 	public $subject;
+	public $transmissionId;
 
 	public $rawMessage;
 
@@ -31,6 +32,7 @@ class ParsedMessage
             'campaign' => $this->campaign,
             'meta' => $this->meta,
             'subject' => $this->subject,
+            'transmissionId' => $this->transmissionId,
         ];
     }
 }

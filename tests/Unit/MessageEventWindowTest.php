@@ -84,12 +84,28 @@ class MessageEventWindowTest extends TestCase
 		$this->assertEquals(500, $this->queryFrom(null)['per_page']);
 	}
 
-	public function test_only_the_bounce_event_types_are_requested()
+	public function test_only_the_configured_event_types_are_requested()
 	{
-		$expected = implode(',', array_map(fn($t) => $t->value, $this->sp->getBounceMessageEventTypes()));
+		$expected = implode(',', array_map(fn($t) => $t->value, $this->sp->getMessageEventTypes()));
 
 		$this->assertEquals($expected, $this->queryFrom(null)['events']);
 		$this->assertStringContainsString('bounce', $this->queryFrom(null)['events']);
 		$this->assertStringNotContainsString('delivery', $this->queryFrom(null)['events']);
+	}
+
+	/**
+	 * Without this the add-on cannot learn that a send failed at all - the handler is
+	 * unreachable for a type the fetch never asks for, which is how it was until 5.1.1.
+	 */
+	public function test_generation_failures_are_fetched()
+	{
+		$events = explode(',', $this->queryFrom(null)['events']);
+
+		$this->assertContains('generation_failure', $events);
+	}
+
+	public function test_the_deprecated_getter_still_answers()
+	{
+		$this->assertSame($this->sp->getMessageEventTypes(), $this->sp->getBounceMessageEventTypes());
 	}
 }

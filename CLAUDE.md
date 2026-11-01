@@ -252,6 +252,26 @@ so it proved the routing and hid the behaviour. Its replacement,
 - what SparkPost's `fbtype` values other than `abuse` (`fraud`, `virus`, `not-spam`, `other`) should
   do, since all of them currently take the same path.
 
+### A generation failure is fetched and reported, and never treated as a bounce
+
+`generation_failure` means SparkPost accepted a transmission and then could not render it, so the
+email was never sent. `processGenerationFailure()` logs it at `warning` with `user_id`, `campaign`,
+`transmission_id` and SparkPost's `reason`, writes a bounce-log row with action `ignore`, and does
+nothing to the member: the fault is in the content, not in their address. It runs whether or not
+the recipient is a member. The address is left out of the log line; the bounce-log row has it.
+
+**Up to 5.1.0 the add-on could not see these at all.** The type had an `ignore` branch, but the
+fetch list did not include it, so the branch was dead and a test pinned it. The list is now
+`message_event_types` rather than `bounce.message_event_types`, since it is no longer only bounces;
+`getBounceMessageEventTypes()` survives as a deprecated alias of `getMessageEventTypes()`.
+
+**The usual cause is template syntax in member content.** SparkPost runs its template language over
+inline `html`, `text` and `subject` whatever the transmission carries - there is no option to turn
+it off, and sending no `substitution_data` does not prevent it - and XenForo's renderers pass `{{`
+through from posts untouched, so a digest or notification quoting a post can fail to render.
+Escaping braces is a separate decision and was not taken with this; see the open questions on the
+generation-failure investigation in `CLAUDE.local.md`.
+
 ### The mail transport must never resolve the logger while it is being built
 
 `SubContainer\SparkPost` binds `log` to a `Log\LazyLogger` and passes **that** to

@@ -74,12 +74,15 @@ class SparkPost extends AbstractSubContainer
 			return new SparkPostTransport($c['sparkpost'], $dispatcher, $c['log']);
 		};
 
-		$container['bounce.message_event_types'] = [
+		// the events the fetch asks for - bounces, unsubscribes and complaints, plus generation
+		// failures, which are not bounces but are the only report of a send that never happened
+		$container['message_event_types'] = [
 			EventType::Bounce,
 //			EventType::Delay,
 			EventType::PolicyRejection,
 			EventType::OutOfBand,
 			EventType::GenerationRejection,
+			EventType::GenerationFailure,
 			EventType::SpamComplaint,
 			EventType::ListUnsubscribe,
 			EventType::LinkUnsubscribe,
@@ -105,7 +108,7 @@ class SparkPost extends AbstractSubContainer
 		}
 
 		return EventQuery::make()
-			->events(...$this->getBounceMessageEventTypes())
+			->events(...$this->getMessageEventTypes())
 			->from((new \DateTimeImmutable())->setTimestamp($from))
 			->to((new \DateTimeImmutable())->setTimestamp(\XF::$time))
 			->perPage(MessageEventsBatchSize::get());
@@ -130,8 +133,17 @@ class SparkPost extends AbstractSubContainer
 	/**
 	 * @return EventType[]
 	 */
+	public function getMessageEventTypes()
+	{
+		return $this->container['message_event_types'];
+	}
+
+	/**
+	 * @deprecated 5.1.1 the list is no longer only bounces - use getMessageEventTypes()
+	 * @return EventType[]
+	 */
 	public function getBounceMessageEventTypes()
 	{
-		return $this->container['bounce.message_event_types'];
+		return $this->getMessageEventTypes();
 	}
 }
