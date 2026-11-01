@@ -268,9 +268,33 @@ fetch list did not include it, so the branch was dead and a test pinned it. The 
 **The usual cause is template syntax in member content.** SparkPost runs its template language over
 inline `html`, `text` and `subject` whatever the transmission carries - there is no option to turn
 it off, and sending no `substitution_data` does not prevent it - and XenForo's renderers pass `{{`
-through from posts untouched, so a digest or notification quoting a post can fail to render.
-Escaping braces is a separate decision and was not taken with this; see the open questions on the
-generation-failure investigation in `CLAUDE.local.md`.
+through from posts untouched, so a digest or notification quoting a post can fail to render. Since
+5.1.1 the transport escapes that syntax before sending; see the next section.
+
+### Every message is escaped for SparkPost's template language before it is sent
+
+`Mail\EscapeTemplateSyntaxListener` is subscribed to the transport's `MessageEvent` in both modes,
+and runs `Mail\TemplateSyntax::escape()` over the subject, text and html. Measured through
+SparkPost's content previewer on 2026-11-01, with no substitution data: `{{contact}}` and
+`{{each contact}}` render as nothing, so member text was silently deleted from mail;
+`{{contact.name}}` and `{{contact[0]}}` fail with `substitution value 'contact' did not exist or
+was null`, which is the generation failure; and the macro
+`{{ opening_double_curly() }}` renders a literal `{{`. So escaping is the fix, and the whole
+message is escaped, because XenForo's templates never use SparkPost syntax.
+
+**Escape whole brace runs, never pair by pair.** A literal brace left beside an inserted macro
+joins it: `{{}` replaced pair-wise becomes `{{ opening_double_curly() }}}`, whose `}}}` closes a
+triple. `escape()` therefore replaces every run of braces containing a doubled one, covering each
+brace in it, so the characters either side of a macro are never braces. `TemplateSyntaxTest`
+asserts that property and the round trip, and was mutation-checked against both a `strtr()` of
+the pairs and a sequential `str_replace()`.
+
+**The double macros are measured; the single and triple ones are documented but not yet run.**
+They appear only for three or more braces in a row, or a lone brace inside a run such as `{{}`.
+
+**A message carrying substitution data is left alone.** That means someone is using SparkPost
+templating deliberately through `SparkPostEmail::setSubstitutionData()`; this add-on never does,
+but another add-on can, and escaping would turn its `{{first_name}}` into literal text.
 
 ### The mail transport must never resolve the logger while it is being built
 

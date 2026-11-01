@@ -1,6 +1,9 @@
 <?php namespace Tests\Unit;
 
+use Hampel\SparkPost\Transport\EventListener\SinkEnvelopeListener;
+use Hampel\SparkPostMail\Mail\EscapeTemplateSyntaxListener;
 use Hampel\SparkPostMail\SubContainer\SparkPost;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mime\Address;
@@ -41,14 +44,35 @@ class TestModeSinkTest extends TestCase
 		return $property->getValue($transport);
 	}
 
+	/** @return string[] the classes subscribed to MessageEvent */
+	protected function listenersFor(bool $testMode): array
+	{
+		return array_map(
+			fn($listener) => get_class($listener[0]),
+			$this->dispatcherFor($testMode)->getListeners(MessageEvent::class)
+		);
+	}
+
 	public function test_no_envelope_rewriting_when_test_mode_is_off()
 	{
-		$this->assertNull($this->dispatcherFor(false));
+		$this->assertNotContains(SinkEnvelopeListener::class, $this->listenersFor(false));
 	}
 
 	public function test_test_mode_installs_the_sink_listener()
 	{
-		$this->assertNotNull($this->dispatcherFor(true));
+		$this->assertContains(SinkEnvelopeListener::class, $this->listenersFor(true));
+	}
+
+	/** Template syntax is escaped whatever the mode - it is about content, not delivery. */
+	#[DataProvider('modes')]
+	public function test_template_syntax_is_escaped_in_both_modes(bool $testMode)
+	{
+		$this->assertContains(EscapeTemplateSyntaxListener::class, $this->listenersFor($testMode));
+	}
+
+	public static function modes(): array
+	{
+		return ['test mode off' => [false], 'test mode on' => [true]];
 	}
 
 	public function test_the_sink_suffix_goes_on_the_envelope_not_the_headers()

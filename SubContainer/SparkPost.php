@@ -10,6 +10,7 @@ use Hampel\SparkPost\Transport\EventListener\SinkEnvelopeListener;
 use Hampel\SparkPost\Transport\SparkPostTransport;
 use Hampel\SparkPostMail\Http\ReaderClient;
 use Hampel\SparkPostMail\Log\LazyLogger;
+use Hampel\SparkPostMail\Mail\EscapeTemplateSyntaxListener;
 use Hampel\SparkPostMail\Option\EmailTransport;
 use Hampel\SparkPostMail\Option\MessageEventsBatchSize;
 use Hampel\SparkPostMail\Repository\MessageEventRepository;
@@ -59,7 +60,11 @@ class SparkPost extends AbstractSubContainer
 
 		$container['transport'] = function($c)
 		{
-			$dispatcher = null;
+			$dispatcher = new EventDispatcher();
+
+			// SparkPost evaluates template syntax in every transmission, so braces in member
+			// content either kill the send or vanish from it. See Mail\TemplateSyntax.
+			$dispatcher->addSubscriber(new EscapeTemplateSyntaxListener());
 
 			if (EmailTransport::isTestModeEnabled())
 			{
@@ -67,7 +72,6 @@ class SparkPost extends AbstractSubContainer
 				// delivered to SparkPost's sink while still reading as addressed to the real
 				// recipient. Before 5.0.0 this add-on appended the sink suffix to the address
 				// itself, which every recipient could see.
-				$dispatcher = new EventDispatcher();
 				$dispatcher->addSubscriber(new SinkEnvelopeListener());
 			}
 
