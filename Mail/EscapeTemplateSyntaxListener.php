@@ -1,5 +1,6 @@
 <?php namespace Hampel\SparkPostMail\Mail;
 
+use Hampel\SparkPost\Transmission\Transmission;
 use Hampel\SparkPost\Transport\Mime\SparkPostEmail;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Mailer\Event\MessageEvent;
@@ -15,6 +16,9 @@ use Symfony\Component\Mime\Email;
  * syntax, so nothing is lost. The exception is a message that carries substitution data, which
  * means someone is using SparkPost templating on purpose - this add-on never sets any, but
  * another add-on can, through SparkPostEmail - and escaping would break exactly that.
+ *
+ * The escaping is hampel/sparkpost's: every run of braces holding "{{" or "}}" becomes
+ * SparkPost's brace macros, replaced whole so a leftover brace cannot join a macro.
  */
 class EscapeTemplateSyntaxListener implements EventSubscriberInterface
 {
@@ -35,19 +39,19 @@ class EscapeTemplateSyntaxListener implements EventSubscriberInterface
 		$subject = $message->getSubject();
 		if ($subject !== null)
 		{
-			$message->subject(TemplateSyntax::escape($subject));
+			$message->subject(Transmission::escapeTemplateSyntax($subject));
 		}
 
 		$text = self::contents($message->getTextBody());
 		if ($text !== null)
 		{
-			$message->text(TemplateSyntax::escape($text), $message->getTextCharset() ?? 'utf-8');
+			$message->text(Transmission::escapeTemplateSyntax($text), $message->getTextCharset() ?? 'utf-8');
 		}
 
 		$html = self::contents($message->getHtmlBody());
 		if ($html !== null)
 		{
-			$message->html(TemplateSyntax::escape($html), $message->getHtmlCharset() ?? 'utf-8');
+			$message->html(Transmission::escapeTemplateSyntax($html), $message->getHtmlCharset() ?? 'utf-8');
 		}
 	}
 

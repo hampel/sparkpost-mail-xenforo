@@ -63,7 +63,7 @@ class SparkPost extends AbstractSubContainer
 			$dispatcher = new EventDispatcher();
 
 			// SparkPost evaluates template syntax in every transmission, so braces in member
-			// content either kill the send or vanish from it. See Mail\TemplateSyntax.
+			// content either kill the send or vanish from it. See Mail\EscapeTemplateSyntaxListener.
 			$dispatcher->addSubscriber(new EscapeTemplateSyntaxListener());
 
 			if (EmailTransport::isTestModeEnabled())

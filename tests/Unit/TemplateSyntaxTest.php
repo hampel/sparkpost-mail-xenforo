@@ -2,7 +2,7 @@
 
 use Hampel\SparkPost\Transport\Mime\SparkPostEmail;
 use Hampel\SparkPostMail\Mail\EscapeTemplateSyntaxListener;
-use Hampel\SparkPostMail\Mail\TemplateSyntax;
+use Hampel\SparkPost\Transmission\Transmission;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Event\MessageEvent;
@@ -23,11 +23,25 @@ use Tests\TestCase;
  */
 class TemplateSyntaxTest extends TestCase
 {
+	/**
+	 * SparkPost's brace macros and what each renders as, from its template documentation and
+	 * measured through the previewer on 2026-11-02. Written out here rather than read from the
+	 * package, so the test checks the package's output against SparkPost and not against itself.
+	 */
+	protected const MACROS = [
+		'{' => '{{ opening_single_curly() }}',
+		'}' => '{{ closing_single_curly() }}',
+		'{{' => '{{ opening_double_curly() }}',
+		'}}' => '{{ closing_double_curly() }}',
+		'{{{' => '{{ opening_triple_curly() }}',
+		'}}}' => '{{ closing_triple_curly() }}',
+	];
+
 	public function test_the_failing_construct_from_production_is_escaped()
 	{
 		$this->assertSame(
 			'Hello {{ opening_double_curly() }}contact.name{{ closing_double_curly() }} there',
-			TemplateSyntax::escape('Hello {{contact.name}} there')
+			Transmission::escapeTemplateSyntax('Hello {{contact.name}} there')
 		);
 	}
 
@@ -35,26 +49,26 @@ class TemplateSyntaxTest extends TestCase
 	{
 		$css = "a { color: red; } .b{} .c}{ x";
 
-		$this->assertSame($css, TemplateSyntax::escape($css));
-		$this->assertSame('plain', TemplateSyntax::escape('plain'));
+		$this->assertSame($css, Transmission::escapeTemplateSyntax($css));
+		$this->assertSame('plain', Transmission::escapeTemplateSyntax('plain'));
 	}
 
 	public function test_triple_braces_use_the_triple_macros()
 	{
 		$this->assertSame(
 			'{{ opening_triple_curly() }}raw{{ closing_triple_curly() }}',
-			TemplateSyntax::escape('{{{raw}}}')
+			Transmission::escapeTemplateSyntax('{{{raw}}}')
 		);
 	}
 
 	#[DataProvider('awkwardInputs')]
 	public function test_escaping_round_trips_and_leaves_no_template_syntax(string $input)
 	{
-		$escaped = TemplateSyntax::escape($input);
+		$escaped = Transmission::escapeTemplateSyntax($input);
 
 		$this->assertSame($input, $this->render($escaped), 'the macros must render back to the input');
 
-		$stripped = str_replace(TemplateSyntax::MACROS, "\0", $escaped);
+		$stripped = str_replace(self::MACROS, "\0", $escaped);
 
 		$this->assertStringNotContainsString('{{', $stripped, 'an opening sequence survived');
 		$this->assertStringNotContainsString('}}', $stripped, 'a closing sequence survived');
@@ -156,6 +170,6 @@ class TemplateSyntaxTest extends TestCase
 	/** What SparkPost does with the macros, for the round trip. */
 	protected function render(string $escaped): string
 	{
-		return strtr($escaped, array_flip(TemplateSyntax::MACROS));
+		return strtr($escaped, array_flip(self::MACROS));
 	}
 }

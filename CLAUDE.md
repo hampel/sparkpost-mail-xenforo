@@ -274,7 +274,8 @@ through from posts untouched, so a digest or notification quoting a post can fai
 ### Every message is escaped for SparkPost's template language before it is sent
 
 `Mail\EscapeTemplateSyntaxListener` is subscribed to the transport's `MessageEvent` in both modes,
-and runs `Mail\TemplateSyntax::escape()` over the subject, text and html. Measured through
+and runs `hampel/sparkpost`'s `Transmission::escapeTemplateSyntax()` over the subject, text and
+html. Measured through
 SparkPost's content previewer on 2026-11-01, with no substitution data: `{{contact}}` and
 `{{each contact}}` render as nothing, so member text was silently deleted from mail;
 `{{contact.name}}` and `{{contact[0]}}` fail with `substitution value 'contact' did not exist or
@@ -284,10 +285,16 @@ message is escaped, because XenForo's templates never use SparkPost syntax.
 
 **Escape whole brace runs, never pair by pair.** A literal brace left beside an inserted macro
 joins it: `{{}` replaced pair-wise becomes `{{ opening_double_curly() }}}`, whose `}}}` closes a
-triple. `escape()` therefore replaces every run of braces containing a doubled one, covering each
-brace in it, so the characters either side of a macro are never braces. `TemplateSyntaxTest`
+triple. The escaper therefore replaces every run of braces containing a doubled one, covering
+each brace in it, so the characters either side of a macro are never braces. `TemplateSyntaxTest`
 asserts that property and the round trip, and was mutation-checked against both a `strtr()` of
 the pairs and a sequential `str_replace()`.
+
+**The escaper is the package's since 5.1.1, and the add-on's own copy is gone.** It was written
+here first as `Mail\TemplateSyntax`, then ported upstream and released in `hampel/sparkpost` 1.2.0,
+which is why the constraint is `^1.2`. `TemplateSyntaxTest` now runs against the package's method
+and keeps its own copy of the macro table, so it checks the output against SparkPost's documented
+macros rather than against the package's table. Removing the call from the listener fails it.
 
 **All three macro widths are measured.** The single and triple ones appear only for three or more
 braces in a row, or a lone brace inside a run such as `{{}`. They were run through the previewer on
@@ -438,7 +445,8 @@ decision to the adapter.
   job. See *Transactional vs non-transactional* above for what the arm does and why it does
   nothing.
 - **Under a tilde, the third digit changes the meaning; under a caret it does not.** Both packages
-  are pinned `^1.0`, which is `>=1.0.0 <2.0.0` — identical to `^1.0.0`. `~1.0` is the same again,
+  are pinned with a caret — `hampel/sparkpost-transport` at `^1.0`, `hampel/sparkpost` at `^1.2`
+  since 5.1.1 for the escaper — and `^1.0` is `>=1.0.0 <2.0.0`, identical to `^1.0.0`. `~1.0` is the same again,
   but `~1.0.0` is `>=1.0.0 <1.1.0`, which would pin the add-on to one minor line and put back the
   coordinated bump that 0.x forced. Verified against `Composer\Semver\Semver`, and got backwards
   once by each of the two package sessions, so check it rather than recalling it.
