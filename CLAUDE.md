@@ -289,8 +289,10 @@ brace in it, so the characters either side of a macro are never braces. `Templat
 asserts that property and the round trip, and was mutation-checked against both a `strtr()` of
 the pairs and a sequential `str_replace()`.
 
-**The double macros are measured; the single and triple ones are documented but not yet run.**
-They appear only for three or more braces in a row, or a lone brace inside a run such as `{{}`.
+**All three macro widths are measured.** The single and triple ones appear only for three or more
+braces in a row, or a lone brace inside a run such as `{{}`. They were run through the previewer on
+2026-11-02: `{{contact.name}}`, `{{{contact.name}}}`, `{{}`, `{}}` and `x}}}`, once escaped, each
+rendered exactly as the input in both text and html.
 
 **A message carrying substitution data is left alone.** That means someone is using SparkPost
 templating deliberately through `SparkPostEmail::setSubstitutionData()`; this add-on never does,
