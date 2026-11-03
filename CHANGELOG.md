@@ -1,6 +1,27 @@
 CHANGELOG
 =========
 
+5.1.1 (2026-11-03)
+------------------
+
+* bugfix: SparkPost runs its template language over every message, so braces in member content 
+were read as template syntax. `{{name}}` in a post was silently removed from the email that quoted 
+it, and `{{name.field}}` made SparkPost refuse to generate the message after accepting it, so it 
+was never sent. Braces are now escaped so they render literally - in the subject, both bodies, the 
+From, Cc and Reply-To display names and custom headers, which covers the name a visitor types into 
+the contact form. A `SparkPostEmail` carrying substitution data is left alone
+* SparkPost's generation failures are now fetched with the other message events and logged as a 
+warning with the user, the email type and SparkPost's reason. No action is taken against the 
+recipient, since the fault is in the content rather than their address
+* bugfix: a spam complaint did nothing - it was logged as an unknown bounce, while SparkPost 
+stopped sending to that address. It now stops the member's non-transactional mail, such as 
+newsletters and digests, and leaves transactional mail like password resets alone
+* bugfix: a display name containing a comma, full stop or other special character, such as 
+`Smith, John`, is now sent quoted, where receivers used to read it as two addresses
+* requires `hampel/sparkpost` 1.2.1 and `hampel/sparkpost-transport` 1.1.0, both included
+* `SparkPost::getBounceMessageEventTypes()` is deprecated in favour of `getMessageEventTypes()`, 
+since the list is no longer only bounces
+
 5.1.0 (2026-10-14)
 ------------------
 
