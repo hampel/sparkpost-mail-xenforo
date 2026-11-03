@@ -2,8 +2,8 @@
 	"license": "MIT",
 	"require": {
 		"php": ">=8.3.0",
-		"hampel/sparkpost": "^1.2",
-		"hampel/sparkpost-transport": "^1.0",
+		"hampel/sparkpost": "^1.2.1",
+		"hampel/sparkpost-transport": "^1.1",
 		"symfony/mime": "^5.4",
 		"symfony/event-dispatcher": "^5.4",
 		"symfony/deprecation-contracts": "^2.5",

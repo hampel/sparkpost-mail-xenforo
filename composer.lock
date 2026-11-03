@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a7444c18a62dc350f68d1814a2c6fd04",
+    "content-hash": "39a90e19a615b53f7ab87803b9459ac7",
     "packages": [
         {
             "name": "doctrine/deprecations",
@@ -204,16 +204,16 @@
         },
         {
             "name": "hampel/sparkpost",
-            "version": "1.2.0",
+            "version": "1.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/sparkpost.git",
-                "reference": "7c07e6c0eb1087679efc7b7f55ecd21c228bfeff"
+                "reference": "1c37b2d6fbea77776e9ef5a435cbc3a746f92f66"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/sparkpost/zipball/7c07e6c0eb1087679efc7b7f55ecd21c228bfeff",
-                "reference": "7c07e6c0eb1087679efc7b7f55ecd21c228bfeff",
+                "url": "https://api.github.com/repos/hampel/sparkpost/zipball/1c37b2d6fbea77776e9ef5a435cbc3a746f92f66",
+                "reference": "1c37b2d6fbea77776e9ef5a435cbc3a746f92f66",
                 "shasum": ""
             },
             "require": {
@@ -265,25 +265,25 @@
                 "issues": "https://github.com/hampel/sparkpost/issues",
                 "source": "https://github.com/hampel/sparkpost"
             },
-            "time": "2026-11-02T05:20:31+00:00",
-            "published-time": "2026-11-02T05:21:28+00:00"
+            "time": "2026-11-03T06:16:17+00:00",
+            "published-time": "2026-11-03T06:17:00+00:00"
         },
         {
             "name": "hampel/sparkpost-transport",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/sparkpost-transport.git",
-                "reference": "d5b68e19010626be2f67b9dfa6331ae56269498b"
+                "reference": "f7dd628d469a29d06137a908ce58ee268dea8517"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/sparkpost-transport/zipball/d5b68e19010626be2f67b9dfa6331ae56269498b",
-                "reference": "d5b68e19010626be2f67b9dfa6331ae56269498b",
+                "url": "https://api.github.com/repos/hampel/sparkpost-transport/zipball/f7dd628d469a29d06137a908ce58ee268dea8517",
+                "reference": "f7dd628d469a29d06137a908ce58ee268dea8517",
                 "shasum": ""
             },
             "require": {
-                "hampel/sparkpost": "^1.0",
+                "hampel/sparkpost": "^1.2.1",
                 "php": ">=8.3",
                 "psr/event-dispatcher": "^1",
                 "psr/log": "^1|^2|^3",
@@ -328,8 +328,8 @@
                 "issues": "https://github.com/hampel/sparkpost-transport/issues",
                 "source": "https://github.com/hampel/sparkpost-transport"
             },
-            "time": "2026-09-03T23:57:44+00:00",
-            "published-time": "2026-09-04T00:00:49+00:00"
+            "time": "2026-11-03T06:21:11+00:00",
+            "published-time": "2026-11-03T06:23:40+00:00"
         },
         {
             "name": "psr/container",
@@ -2625,16 +2625,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "12.5.42",
+            "version": "12.5.43",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "1d6dbe748c079e5d2b03bca1be69d0f4cc52a578"
+                "reference": "1d5a4a3c98fa1ca3a51402c74b66c2c8df85e0bb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/1d6dbe748c079e5d2b03bca1be69d0f4cc52a578",
-                "reference": "1d6dbe748c079e5d2b03bca1be69d0f4cc52a578",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/1d5a4a3c98fa1ca3a51402c74b66c2c8df85e0bb",
+                "reference": "1d5a4a3c98fa1ca3a51402c74b66c2c8df85e0bb",
                 "shasum": ""
             },
             "require": {
@@ -2703,7 +2703,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.42"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.43"
             },
             "funding": [
                 {
@@ -2711,8 +2711,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-10-27T04:15:03+00:00",
-            "published-time": "2026-10-27T04:18:06+00:00"
+            "time": "2026-11-02T07:10:00+00:00",
+            "published-time": "2026-11-02T07:10:59+00:00"
         },
         {
             "name": "ralouphie/getallheaders",

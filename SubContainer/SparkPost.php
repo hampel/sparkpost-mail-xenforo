@@ -7,10 +7,10 @@ use Hampel\SparkPost\MessageEvent\EventQuery;
 use Hampel\SparkPost\MessageEvent\EventType;
 use Hampel\SparkPost\SparkPost as SparkPostClient;
 use Hampel\SparkPost\Transport\EventListener\SinkEnvelopeListener;
+use Hampel\SparkPost\Transport\EmailConverter;
 use Hampel\SparkPost\Transport\SparkPostTransport;
 use Hampel\SparkPostMail\Http\ReaderClient;
 use Hampel\SparkPostMail\Log\LazyLogger;
-use Hampel\SparkPostMail\Mail\EscapeTemplateSyntaxListener;
 use Hampel\SparkPostMail\Option\EmailTransport;
 use Hampel\SparkPostMail\Option\MessageEventsBatchSize;
 use Hampel\SparkPostMail\Repository\MessageEventRepository;
@@ -62,10 +62,6 @@ class SparkPost extends AbstractSubContainer
 		{
 			$dispatcher = new EventDispatcher();
 
-			// SparkPost evaluates template syntax in every transmission, so braces in member
-			// content either kill the send or vanish from it. See Mail\EscapeTemplateSyntaxListener.
-			$dispatcher->addSubscriber(new EscapeTemplateSyntaxListener());
-
 			if (EmailTransport::isTestModeEnabled())
 			{
 				// Rewrite the SMTP envelope rather than the To: header, so a test message is
@@ -75,7 +71,13 @@ class SparkPost extends AbstractSubContainer
 				$dispatcher->addSubscriber(new SinkEnvelopeListener());
 			}
 
-			return new SparkPostTransport($c['sparkpost'], $dispatcher, $c['log']);
+			// SparkPost renders the subject, bodies, display names and custom headers as
+			// templates whatever the transmission carries, so braces in member content either
+			// kill the send or vanish from it. The converter escapes them; XenForo's own
+			// templates never use SparkPost syntax, so nothing is lost by escaping everything.
+			$converter = new EmailConverter(escapeTemplateSyntax: true);
+
+			return new SparkPostTransport($c['sparkpost'], $dispatcher, $c['log'], $converter);
 		};
 
 		// the events the fetch asks for - bounces, unsubscribes and complaints, plus generation

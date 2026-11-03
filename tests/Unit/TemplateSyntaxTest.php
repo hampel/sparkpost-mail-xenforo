@@ -1,11 +1,10 @@
 <?php namespace Tests\Unit;
 
 use Hampel\SparkPost\Transport\Mime\SparkPostEmail;
-use Hampel\SparkPostMail\Mail\EscapeTemplateSyntaxListener;
+use Hampel\SparkPost\Transport\EmailConverter;
 use Hampel\SparkPost\Transmission\Transmission;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mailer\Envelope;
-use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Tests\TestCase;
@@ -98,36 +97,47 @@ class TemplateSyntaxTest extends TestCase
 		];
 	}
 
-	public function test_the_listener_escapes_subject_text_and_html_and_keeps_the_charset()
+	/**
+	 * The add-on turns on the transport's own escaping, which covers every field SparkPost has
+	 * been measured to render as a template. The contact form is why the display names matter:
+	 * a visitor types the name that becomes the From and Reply-To name.
+	 */
+	public function test_every_templated_field_is_escaped()
 	{
 		$email = (new Email())
-			->from('board@example.com')->to('member@example.com')
+			->from(new Address('board@example.com', 'From {{contact.name}}'))
+			->to('member@example.com')
+			->cc(new Address('cc@example.com', 'Cc {{contact.name}}'))
+			->replyTo(new Address('visitor@example.com', 'Reply {{contact.name}}'))
 			->subject('Re: {{contact.name}}')
-			->text('Text {{contact.name}}', 'iso-8859-1')
+			->text('Text {{contact.name}}')
 			->html('<p>Html {{contact.name}}</p>');
+		$email->getHeaders()->addTextHeader('X-Custom', 'Header {{contact.name}}');
 
-		$this->sendThroughListener($email);
+		$content = $this->convert($email);
 
 		$escaped = '{{ opening_double_curly() }}contact.name{{ closing_double_curly() }}';
 
-		$this->assertSame("Re: $escaped", $email->getSubject());
-		$this->assertSame("Text $escaped", $email->getTextBody());
-		$this->assertSame("<p>Html $escaped</p>", $email->getHtmlBody());
-		$this->assertSame('iso-8859-1', $email->getTextCharset());
+		$this->assertSame("From $escaped", $content['from']['name']);
+		$this->assertSame("Re: $escaped", $content['subject']);
+		$this->assertSame("Text $escaped", $content['text']);
+		$this->assertSame("<p>Html $escaped</p>", $content['html']);
+		$this->assertStringContainsString("Reply $escaped", $content['reply_to']);
+		$this->assertStringContainsString("Cc $escaped", $content['headers']['CC']);
+		$this->assertSame("Header $escaped", $content['headers']['X-Custom']);
 	}
 
 	public function test_a_stream_body_is_escaped_too()
 	{
 		$stream = fopen('php://memory', 'r+');
 		fwrite($stream, 'Stream {{x}}');
+		rewind($stream);
 
 		$email = (new Email())->from('board@example.com')->to('member@example.com')->text($stream);
 
-		$this->sendThroughListener($email);
-
 		$this->assertSame(
 			'Stream {{ opening_double_curly() }}x{{ closing_double_curly() }}',
-			$email->getTextBody()
+			$this->convert($email)['text']
 		);
 	}
 
@@ -143,28 +153,41 @@ class TemplateSyntaxTest extends TestCase
 			->text('Hi {{first_name}}');
 		$email->setSubstitutionData(['first_name' => 'Pat']);
 
-		$this->sendThroughListener($email);
+		$content = $this->convert($email);
 
-		$this->assertSame('Hi {{first_name}}', $email->getSubject());
-		$this->assertSame('Hi {{first_name}}', $email->getTextBody());
+		$this->assertSame('Hi {{first_name}}', $content['subject']);
+		$this->assertSame('Hi {{first_name}}', $content['text']);
 	}
 
 	public function test_a_message_without_substitution_data_is_escaped_even_as_a_sparkpost_email()
 	{
 		$email = (new SparkPostEmail())->from('board@example.com')->to('member@example.com')->text('{{x}}');
 
-		$this->sendThroughListener($email);
-
-		$this->assertSame('{{ opening_double_curly() }}x{{ closing_double_curly() }}', $email->getTextBody());
+		$this->assertSame(
+			'{{ opening_double_curly() }}x{{ closing_double_curly() }}',
+			$this->convert($email)['text']
+		);
 	}
 
-	protected function sendThroughListener(Email $email): void
+	/** The transmission content, from the converter the add-on's transport is built with. */
+	protected function convert(Email $email): array
 	{
 		$envelope = new Envelope(new Address('board@example.com'), [new Address('member@example.com')]);
 
-		(new EscapeTemplateSyntaxListener())->onMessage(
-			new MessageEvent($email, $envelope, 'sparkpost+api://api.sparkpost.com')
-		);
+		return TestModeSinkTest::converterOf($this->transport())->convert($email, $envelope)->toArray()['content'];
+	}
+
+	protected function transport()
+	{
+		$this->setOptions(['emailTransport' => [
+			'emailTransport' => 'sparkpost',
+			'apiKey' => 'test-key',
+			'testMode' => false,
+			'clickTracking' => false,
+			'openTracking' => false,
+		]]);
+
+		return (new \Hampel\SparkPostMail\SubContainer\SparkPost($this->app()->container(), $this->app()))->transport();
 	}
 
 	/** What SparkPost does with the macros, for the round trip. */

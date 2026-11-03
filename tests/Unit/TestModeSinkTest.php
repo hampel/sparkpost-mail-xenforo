@@ -1,7 +1,8 @@
 <?php namespace Tests\Unit;
 
 use Hampel\SparkPost\Transport\EventListener\SinkEnvelopeListener;
-use Hampel\SparkPostMail\Mail\EscapeTemplateSyntaxListener;
+use Hampel\SparkPost\Transport\EmailConverter;
+use Hampel\SparkPost\Transport\SparkPostTransport;
 use Hampel\SparkPostMail\SubContainer\SparkPost;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mailer\Envelope;
@@ -67,7 +68,22 @@ class TestModeSinkTest extends TestCase
 	#[DataProvider('modes')]
 	public function test_template_syntax_is_escaped_in_both_modes(bool $testMode)
 	{
-		$this->assertContains(EscapeTemplateSyntaxListener::class, $this->listenersFor($testMode));
+		$this->setTestMode($testMode);
+		$transport = (new SparkPost($this->app()->container(), $this->app()))->transport();
+
+		$email = (new Email())->from('board@example.com')->to('member@example.com')->subject('{{x}}')->text('t');
+		$envelope = new Envelope(new Address('board@example.com'), [new Address('member@example.com')]);
+
+		$this->assertSame(
+			'{{ opening_double_curly() }}x{{ closing_double_curly() }}',
+			self::converterOf($transport)->convert($email, $envelope)->toArray()['content']['subject']
+		);
+	}
+
+	/** The converter is private on the transport, so reach it by reflection. */
+	public static function converterOf(SparkPostTransport $transport): EmailConverter
+	{
+		return (new \ReflectionProperty(SparkPostTransport::class, 'converter'))->getValue($transport);
 	}
 
 	public static function modes(): array
