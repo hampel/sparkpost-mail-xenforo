@@ -299,7 +299,9 @@ are both gone, and escaping is not idempotent, so do not add a listener back alo
 
 **The To display name is not escaped**, by the transport or by anything here, because whether
 SparkPost renders `header_to` as a template is unmeasured — the previewer takes no recipients. In
-XenForo it is the recipient's own username.
+XenForo it is the recipient's own username, **and a username can contain braces**:
+`XF\Validator\Username` refuses only a comma outright, and the `usernameValidation` regex is empty by
+default, so a member named `{{x.y}}` is possible on a stock forum (read in 2.3, 2026-11-24).
 
 **The escaper was written here first, then ported upstream.** It went to `hampel/sparkpost` 1.2.0 as
 `Transmission::escapeTemplateSyntax()`, and the transport's flag needs `hampel/sparkpost-transport`
