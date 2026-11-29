@@ -148,7 +148,6 @@ class MessageEventService extends AbstractService
 
         $user = $event->user;
         $user_id = $user->user_id;
-        $username = $user->username;
         $bounceDate = $event->date;
         $bounceClass = $event->bounceClass;
 
@@ -180,7 +179,7 @@ class MessageEventService extends AbstractService
             return 'unknown';
         }
 
-        $this->info("Processing bounce", compact('user_id', 'username', 'type', 'bounceClass', 'bounceDate'));
+        $this->info("Processing bounce", compact('user_id', 'type', 'bounceClass', 'bounceDate'));
 
         if ($type == 'block')
         {
@@ -224,7 +223,6 @@ class MessageEventService extends AbstractService
     {
         $user = $event->user;
         $user_id = $user->user_id;
-        $username = $user->username;
         $bounceDate = $event->date;
         $bounceClass = $event->bounceClass;
         $campaign = $event->campaign;
@@ -236,7 +234,7 @@ class MessageEventService extends AbstractService
 
         if ($event->transactional)
         {
-            $this->info("Processing transactional unsubscribe", compact('user_id', 'username', 'campaign', 'bounceClass', 'bounceDate'));
+            $this->info("Processing transactional unsubscribe", compact('user_id', 'campaign', 'bounceClass', 'bounceDate'));
 
             $transactionalStopMap = [
                 'conversation' => 'conversations',
@@ -275,7 +273,7 @@ class MessageEventService extends AbstractService
         }
         else
         {
-            $this->info("Processing non-transactional unsubscribe", compact('user_id', 'username', 'campaign', 'bounceClass', 'bounceDate'));
+            $this->info("Processing non-transactional unsubscribe", compact('user_id', 'campaign', 'bounceClass', 'bounceDate'));
 
             $nonTransactionalStopMap = [
                 'prepared_email' => 'list', // UserEmail and Welcome emails both used "prepared_email" template
@@ -332,12 +330,11 @@ class MessageEventService extends AbstractService
     {
         $user = $event->user;
         $user_id = $user->user_id;
-        $username = $user->username;
         $campaign = $event->campaign;
         $transactional = $event->transactional;
         $bounceDate = $event->date;
 
-        $this->info("Processing spam complaint", compact('user_id', 'username', 'campaign', 'transactional', 'bounceDate'));
+        $this->info("Processing spam complaint", compact('user_id', 'campaign', 'transactional', 'bounceDate'));
 
         /** @var EmailStopService $emailStopper */
         $emailStopper = $this->app->service(EmailStopService::class, $user);

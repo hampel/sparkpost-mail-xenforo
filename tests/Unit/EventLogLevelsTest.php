@@ -131,6 +131,7 @@ class EventLogLevelsTest extends TestCase
 		$this->assertCount(1, $records);
 		$this->assertSame('info', $records[0][0]);
 		$this->assertSame(1, $records[0][2]['user_id']);
+		$this->assertArrayNotHasKey('username', $records[0][2]);
 	}
 
 	protected function event(string $type): \Hampel\SparkPostMail\EmailBounce\ParsedMessage

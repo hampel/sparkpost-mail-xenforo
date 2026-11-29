@@ -401,8 +401,9 @@ and never `toArray()`: the type, dates, recipient, `user_id`, bounce class, Spar
 the transactional flag, the campaign and the transmission id. Up to 5.1.1 that line was at `info`
 and carried the email's subject, usually a thread or conversation title, and the whole `rcpt_meta`.
 What stays at `info` per event is a bounce, unsubscribe or complaint acted on, since each changes a
-member's account. A field added to `ParsedMessage` is not logged until it is added to
-`logContext()`. `MessageEventLogTest` and `EventLogLevelsTest` hold both.
+member's account, and those lines name the member by `user_id` alone, without the username.
+A field added to `ParsedMessage` is not logged until it is added to `logContext()`.
+`MessageEventLogTest` and `EventLogLevelsTest` hold both.
 
 **Recipient addresses are still logged, so a `debug` trial still writes personal data.** That is
 deliberate and within the house policy — for a transport, which recipient a transmission went to
