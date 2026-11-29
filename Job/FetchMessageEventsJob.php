@@ -145,7 +145,7 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 		$delay = ($retryAfter !== null && $retryAfter > 0) ? $retryAfter : 120;
 		$continueDate = (new \DateTimeImmutable())->modify("+{$delay} seconds");
 
-		$this->log("API rate limited - sleeping", [
+		$this->info("API rate limited - sleeping", [
 			'cursor' => $this->data['cursor'],
 			'continueDate' => $this->dateString($continueDate),
 		]);

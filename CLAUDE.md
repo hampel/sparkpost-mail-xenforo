@@ -99,6 +99,12 @@ Four things that cost time here, worth knowing before adding tests:
   `setTrusted()` — assigning it normally sends the entity to the finder for a uniqueness check.
 - **Mutation-check anything you add.** Every assertion here was confirmed to fail when the
   behaviour it names is removed.
+- **The suite's default logger accepts anything, and Monolog does not.** With no Monolog the
+  binding falls back to `NullLogger`, so a `log()` call with its arguments in the wrong order
+  passes every test and throws on every forum that runs `Hampel/Monolog`. That is how the fetch
+  job's rate-limit backoff was dead up to 5.1.1. Where a log call sits on the path under test, swap
+  `sparkpostmail.log` for `Tests\Fixture\StrictLogger`, which refuses an undefined level or a
+  non-string message as Monolog does — `FetchRateLimitTest` is the shape.
 
 ### The self-check pair, and why the prefix is `sparkpost:`
 
