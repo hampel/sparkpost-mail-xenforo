@@ -73,7 +73,7 @@ class MessageEventService extends AbstractService
         $parsed->subject = $payload['subject'] ?? '';
         $parsed->transmissionId = $payload['transmission_id'] ?? null;
 
-        $this->info("Message event", $parsed->toArray());
+        $this->info("Message event", $parsed->logContext());
 
         $parsed->rawMessage = json_encode($payload, JSON_PRETTY_PRINT | JSON_PARTIAL_OUTPUT_ON_ERROR);
 
