@@ -127,6 +127,13 @@ added later must start with it — `Hampel/EventLogging` mirrors the error log i
 and skips rows by that prefix, so an unprefixed row about a logging failure is alerted on through
 the handler that just failed.
 
+**The checks live in `Check\HealthCheck`, and the command only renders them**, because the Admin
+API runs the same checks over HTTP: `Listener::adminApiValidate()` declares them on
+`hampel_admin_api_validate`, and the endpoint returns outcomes only, never a row's text. Every
+check is marked `api` except `credentials()`, the one call that leaves the machine, which the
+command skips under `--unattended` and the endpoint lists as skipped. A check added to the class
+must be declared and rendered too; `ValidateDeclarationTest` fails until it is.
+
 ## Architecture
 
 ### Two things bolted onto XenForo's mail stack

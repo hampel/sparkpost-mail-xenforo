@@ -13,6 +13,7 @@ What this add-on touches, what breaks quietly, and who has to check it.
 | `app_admin_setup` | `Listener::appAdminSetup` | registers the `sparkpostmail.test` factory for the ACP test page |
 | `mailer_transport_setup` | `Listener::mailerTransportSetup` | substitutes the SparkPost transport when SparkPost is the selected transport |
 | `hampel_admin_api_redaction` | `Listener::adminApiRedaction` | declares which settings are secrets, so the rest can be reported. Returns an array and does nothing else; no add-on defines this event unless the Admin API is installed, in which case it is never fired |
+| `hampel_admin_api_validate` | `Listener::adminApiValidate` | declares `sparkpost:validate`'s checks in `Check\HealthCheck`, so the Admin API can run them and return their outcomes. All but *Credentials* are marked safe to run over the API; that one calls SparkPost and is listed and skipped there |
 
 **Class extensions** — seven, and all but one exist to mark mail transactional or not.
 

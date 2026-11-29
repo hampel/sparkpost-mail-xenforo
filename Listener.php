@@ -94,4 +94,27 @@ class Listener
 			'config' => ['sparkPostApi' => []],
 		];
 	}
+
+	/**
+	 * Declares sparkpost:validate's checks to the Admin API, which runs the ones marked api and
+	 * returns their outcomes. Credentials is the one left unmarked: it calls SparkPost, so over
+	 * the API it is listed and skipped. Only the Admin API fires this event, so on a forum
+	 * without it this never runs.
+	 */
+	public static function adminApiValidate(array &$validators)
+	{
+		$validators['Hampel/SparkPostMail'] = [
+			'class' => \Hampel\SparkPostMail\Check\HealthCheck::class,
+			'checks' => [
+				'transport_selection' => ['label' => 'SparkPost selected as the mail transport', 'method' => 'transportSelection', 'api' => true],
+				'logger' => ['label' => 'Logger', 'method' => 'logger', 'api' => true],
+				'api_client' => ['label' => 'SparkPost API client', 'method' => 'apiClient', 'api' => true],
+				'transport' => ['label' => 'SparkPost mail transport', 'method' => 'transportBuilds', 'api' => true],
+				'staging_table' => ['label' => 'Message event staging table', 'method' => 'stagingTable', 'api' => true],
+				'cron_entries' => ['label' => 'Message event cron entries', 'method' => 'cronEntries', 'api' => true],
+				'fetch_watermark' => ['label' => 'Message event fetch recency', 'method' => 'fetchWatermark', 'api' => true],
+				'credentials' => ['label' => 'SparkPost accepts the API key', 'method' => 'credentials'],
+			],
+		];
+	}
 }
