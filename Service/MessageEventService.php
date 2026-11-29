@@ -73,7 +73,7 @@ class MessageEventService extends AbstractService
         $parsed->subject = $payload['subject'] ?? '';
         $parsed->transmissionId = $payload['transmission_id'] ?? null;
 
-        $this->info("Message event", $parsed->logContext());
+        $this->debug("Message event", $parsed->logContext());
 
         $parsed->rawMessage = json_encode($payload, JSON_PRETTY_PRINT | JSON_PARTIAL_OUTPUT_ON_ERROR);
 
@@ -135,7 +135,7 @@ class MessageEventService extends AbstractService
         }
         else
         {
-            $this->info("No user found for recipient - ignoring message event", ['recipient' => $event->recipient]);
+            $this->debug("No user found for recipient - ignoring message event", ['recipient' => $event->recipient]);
         }
 
         return $this->logBounceMessage($action, $event);

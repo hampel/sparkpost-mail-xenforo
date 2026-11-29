@@ -394,12 +394,15 @@ constructor/`initialize()`, so new jobs and commands should extend those rather 
 helper is `describe()`; it was called `redact()` before 1.1.1, which is worth knowing only because
 older notes refer to it.
 
-**The fetched-event line, `Message event`, is at `info` and carries no subject.** It is written
-once per event processed, from `ParsedMessage::logContext()`, never `toArray()`: the type, dates,
-recipient, `user_id`, bounce class, SparkPost's `reason`, the transactional flag, the campaign and
-the transmission id. Up to 5.1.1 it carried the email's subject, which in XenForo is usually a
-thread or conversation title, and the whole `rcpt_meta`. A field added to `ParsedMessage` is not
-logged until it is added to `logContext()`; `MessageEventLogTest` holds the line to that.
+**Per-event lines are `debug`; the jobs' counts and actions against a member are `info`.** The
+fetch job logs `Message events found` and `Job complete` at `info`, and each stored or skipped event
+at `debug`. Processing logs `Message event` per event at `debug`, from `ParsedMessage::logContext()`
+and never `toArray()`: the type, dates, recipient, `user_id`, bounce class, SparkPost's `reason`,
+the transactional flag, the campaign and the transmission id. Up to 5.1.1 that line was at `info`
+and carried the email's subject, usually a thread or conversation title, and the whole `rcpt_meta`.
+What stays at `info` per event is a bounce, unsubscribe or complaint acted on, since each changes a
+member's account. A field added to `ParsedMessage` is not logged until it is added to
+`logContext()`. `MessageEventLogTest` and `EventLogLevelsTest` hold both.
 
 **Recipient addresses are still logged, so a `debug` trial still writes personal data.** That is
 deliberate and within the house policy — for a transport, which recipient a transmission went to

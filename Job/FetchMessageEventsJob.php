@@ -58,7 +58,7 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 				// only bother if we've got a user to match against, otherwise there's no point
 				if (isset($event['rcpt_to']))
 				{
-					$this->info("Storing message event", [
+					$this->debug("Storing message event", [
 						'recipient' => $event['rcpt_to'],
 						'type' => $event['type'],
 						'event_id' => $event['event_id'],
@@ -68,7 +68,7 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 				}
 				else
 				{
-					$this->info("No recipient found for event {$event['event_id']}, ignoring");
+					$this->debug("No recipient found for event, ignoring", ['event_id' => $event['event_id'] ?? null]);
 				}
 
 				$this->data['events_stored']++;

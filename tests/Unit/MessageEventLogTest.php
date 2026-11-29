@@ -7,11 +7,11 @@ use Tests\Fixture\StrictLogger;
 use Tests\TestCase;
 
 /**
- * What the per-event "Message event" line carries. It is written at info, which production logs,
- * for every bounce, unsubscribe and complaint fetched, so it must not carry the email's subject -
- * in XenForo usually a thread or conversation title - nor the whole rcpt_meta, which any add-on
- * can add to. The member is identified by user_id; the recipient stays, for tracing one person's
- * delivery.
+ * What the per-event "Message event" line carries. It is written at debug, once per event
+ * processed, and debug is not an exemption from what may be logged: it must not carry the email's
+ * subject - in XenForo usually a thread or conversation title - nor the whole rcpt_meta, which any
+ * add-on can add to. The member is identified by user_id; the recipient stays, for tracing one
+ * person's delivery.
  */
 class MessageEventLogTest extends TestCase
 {
@@ -56,7 +56,7 @@ class MessageEventLogTest extends TestCase
 		$this->assertCount(1, $records, 'the per-event line was not logged');
 
 		[$level, , $context] = $records[0];
-		$this->assertSame('info', $level);
+		$this->assertSame('debug', $level);
 
 		$this->assertArrayNotHasKey('subject', $context);
 		$this->assertArrayNotHasKey('meta', $context);
