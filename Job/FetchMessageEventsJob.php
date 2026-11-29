@@ -65,13 +65,12 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 					]);
 
 					$repository->storeMessageEvent($event);
+					$this->data['events_stored']++;
 				}
 				else
 				{
 					$this->debug("No recipient found for event, ignoring", ['event_id' => $event['event_id'] ?? null]);
 				}
-
-				$this->data['events_stored']++;
 			}
 
 			$this->logWorkDone($start);
