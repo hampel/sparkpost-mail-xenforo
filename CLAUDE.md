@@ -297,11 +297,16 @@ contact form puts a name the visitor typed into the From and Reply-To, so `{{x.y
 the send. The transport cannot be escaped twice: the add-on's listener and `Mail\TemplateSyntax`
 are both gone, and escaping is not idempotent, so do not add a listener back alongside the flag.
 
-**The To display name is not escaped**, by the transport or by anything here, because whether
-SparkPost renders `header_to` as a template is unmeasured — the previewer takes no recipients. In
-XenForo it is the recipient's own username, **and a username can contain braces**:
-`XF\Validator\Username` refuses only a comma outright, and the `usernameValidation` regex is empty by
-default, so a member named `{{x.y}}` is possible on a stock forum (read in 2.3, 2026-11-24).
+**The To display name is not escaped, and must not be: SparkPost does not render `header_to` as a
+template.** Measured by real sends through `hampel/sparkpost-transport`'s `templating` exercise on
+2026-11-24: `{{x.y}}` as the To name was delivered with no generation failure, and an escaped name
+arrived as `{{ opening_double_curly() }}x.y{{ closing_double_curly() }}`, the macros left as visible
+text. So escaping it would put macros in the To line. It matters because in XenForo the To name is
+the recipient's own username, **and a username can contain braces**: `XF\Validator\Username` refuses
+only a comma outright, and the `usernameValidation` regex is empty by default, so a member named
+`{{x.y}}` is possible on a stock forum (read in 2.3, 2026-11-24). As it stands that member's mail is
+delivered intact. Bcc names never reach SparkPost: the transport sends to the envelope recipients,
+which carry no names.
 
 **The escaper was written here first, then ported upstream.** It went to `hampel/sparkpost` 1.2.0 as
 `Transmission::escapeTemplateSyntax()`, and the transport's flag needs `hampel/sparkpost-transport`

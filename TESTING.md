@@ -224,11 +224,6 @@ path a current user takes.
 - **A live board that runs Hampel/Monolog with log-by-email enabled.** That combination is what
   5.0.0 broke, and no local install has it: this is the configuration with the least real-world
   evidence behind it, exactly as an install without Monolog was before 4.0.1 was published.
-- **Whether SparkPost renders the To display name as a template.** Every other field has been
-  measured through the content previewer, which takes no recipients, so `header_to` cannot be
-  checked that way and the transport leaves it unescaped. It needs a real send to a sink address
-  with `{{x.y}}` in the recipient's name, and a look at whether a generation failure follows. In
-  XenForo that name is the recipient's username.
 - **A generation failure arriving through a real fetch.** The suite drives the event shape from a
   captured payload; nothing local has seen one come back from the API and land in the bounce log
   as `ignore` with its warning logged. With 5.1.1 escaping in place, provoking one means sending
