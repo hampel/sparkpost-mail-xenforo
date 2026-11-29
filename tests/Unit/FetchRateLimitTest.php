@@ -35,16 +35,6 @@ class FetchRateLimitTest extends TestCase
 		$logger = $this->logger;
 		$this->swap('sparkpostmail.log', fn () => $logger);
 
-		$this->swap([$this->app()->container('sparkpostmail.api'), 'http'], new class implements ClientInterface
-		{
-			public function sendRequest(RequestInterface $request): ResponseInterface
-			{
-				return new Response(429, ['Retry-After' => '300'], json_encode([
-					'errors' => [['message' => 'Too many requests', 'code' => '1800']],
-				]));
-			}
-		});
-
 		$this->mockRepository('Hampel\SparkPostMail:MessageEvent', function ($mock)
 		{
 			$mock->allows()->getLastRun()->andReturns(null);
@@ -52,8 +42,32 @@ class FetchRateLimitTest extends TestCase
 		});
 	}
 
+	protected function respondWith(int $status, array $headers = []): void
+	{
+		$response = new Response($status, $headers, json_encode([
+			'errors' => [['message' => 'Too many requests', 'code' => '1800']],
+		]));
+
+		$this->swap([$this->app()->container('sparkpostmail.api'), 'http'], new class($response) implements ClientInterface
+		{
+			public function __construct(protected ResponseInterface $response)
+			{
+			}
+
+			public function sendRequest(RequestInterface $request): ResponseInterface
+			{
+				return $this->response;
+			}
+		});
+	}
+
+	/**
+	 * The rate limit is handled - the job resumes when SparkPost says to - so it is a warning in
+	 * the add-on's log and not a row in the server error log, which is for faults.
+	 */
 	public function test_a_rate_limited_fetch_resumes_after_retry_after_rather_than_failing()
 	{
+		$this->respondWith(429, ['Retry-After' => '300']);
 		$before = time();
 
 		$result = $this->app()->job(FetchMessageEventsJob::class, 1, [])->run(10);
@@ -66,6 +80,25 @@ class FetchRateLimitTest extends TestCase
 		$this->assertContains('warning', $levels, 'the rate limit itself is a warning');
 		$this->assertContains('API rate limited - sleeping', array_column($this->logger->records, 1));
 
-		$this->assertExceptionLoggedTimes(\Hampel\SparkPost\Exception\RateLimitException::class, 1);
+		$this->assertNoExceptionsLogged();
+	}
+
+	/**
+	 * A failed call is a fault, so it reaches the server error log - with the add-on's prefix,
+	 * which Hampel/EventLogging matches on to tell this add-on's rows from the rest.
+	 */
+	public function test_a_failed_fetch_logs_an_error_row_carrying_the_add_on_prefix()
+	{
+		$this->respondWith(500);
+
+		$this->app()->job(FetchMessageEventsJob::class, 1, [])->run(10);
+
+		$this->assertContains('error', array_column($this->logger->records, 0));
+		$this->assertNotEmpty($this->getLoggedMessages(), 'the failure did not reach the error log');
+
+		foreach ($this->getLoggedMessages() AS $message)
+		{
+			$this->assertStringStartsWith('SparkPostMail: ', $message);
+		}
 	}
 }

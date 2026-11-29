@@ -95,14 +95,16 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 				'message' => $e->getMessage(),
 				'retryAfter' => $e->retryAfter,
 			]);
-			\XF::logException($e, false, "SparkPost API call rate limited");
+
+			// handled, not a fault: the job resumes when SparkPost says to, so the warning above is
+			// the record and the server error log is left for failures
 
 			return $this->rateLimited($e->retryAfter);
 		}
 		catch (SparkPostException $e)
 		{
 			$this->error("SparkPost API call failed", ['message' => $e->getMessage()]);
-			\XF::logException($e, false, "SparkPost API call failed");
+			\XF::logException($e, false, "SparkPostMail: SparkPost API call failed: ");
 
 			// failure
 			return $this->fail($e);
