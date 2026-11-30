@@ -53,4 +53,17 @@ class NullGuardsTest extends TestCase
 		$client = (new SparkPost($this->app()->container(), $this->app()))->sparkpost();
 		$this->fail('built ' . get_class($client) . ' with no API key');
 	}
+
+	/**
+	 * The lazy logger's resolver reads sparkpostmail.log, which is always a logger. If it ever
+	 * answered something else, the send it was logging for would die on the first log line.
+	 */
+	public function test_a_lazy_logger_whose_resolver_answers_no_logger_logs_nowhere(): void
+	{
+		$logger = new \Hampel\SparkPostMail\Log\LazyLogger(fn () => 'not a logger');
+
+		$logger->info('probe');
+
+		$this->addToAssertionCount(1);
+	}
 }

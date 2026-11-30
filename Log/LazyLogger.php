@@ -43,7 +43,11 @@ class LazyLogger extends AbstractLogger
 	{
 		if ($this->logger === null)
 		{
-			$this->logger = ($this->resolver)();
+			$resolved = ($this->resolver)();
+
+			// the resolver reads sparkpostmail.log, which Listener::appSetup() always binds to a
+			// logger; anything else is logged nowhere rather than a fatal mid-send
+			$this->logger = $resolved instanceof LoggerInterface ? $resolved : new \Psr\Log\NullLogger();
 		}
 
 		$this->logger->log($level, $message, $context);
