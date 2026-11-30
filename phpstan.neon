@@ -6,7 +6,7 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
-    level: 8
+    level: 9
 
     # The add-on's own result cache; without it every add-on on the machine shares one.
     tmpDir: .phpstan.cache
@@ -69,3 +69,9 @@ parameters:
             message: '#executeUpgradeQuery\(\) expects array\|string, string\|false given#'
             path: Setup.php
             count: 1
+        # The same migration reads the stored option back with json_decode(), whose result has
+        # no shape; leaving the migration alone means leaving these reads as they are.
+        -
+            identifier: offsetAccess.nonOffsetAccessible
+            path: Setup.php
+            count: 8
