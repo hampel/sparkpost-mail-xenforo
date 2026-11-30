@@ -133,6 +133,7 @@ class TemplateSyntaxTest extends TestCase
 	public function test_a_stream_body_is_escaped_too(): void
 	{
 		$stream = fopen('php://memory', 'r+');
+		$this->assertNotFalse($stream);
 		fwrite($stream, 'Stream {{x}}');
 		rewind($stream);
 

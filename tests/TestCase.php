@@ -29,10 +29,27 @@ abstract class TestCase extends BaseTestCase
 	 *
 	 * @param string $file
 	 *
-	 * @return false|string
+	 * @return string
 	 */
-	protected function getMockData(string $file): string|false
+	protected function getMockData(string $file): string
 	{
-		return file_get_contents(__DIR__ . '/mock/' . $file);
+		return $this->readFile(__DIR__ . '/mock/' . $file);
+	}
+
+	/**
+	 * A file the test cannot do without, so an unreadable one fails the test by name rather than
+	 * arriving as false.
+	 */
+	protected static function json(mixed $value): string
+	{
+		return json_encode($value, JSON_THROW_ON_ERROR);
+	}
+
+	protected function readFile(string $path): string
+	{
+		$contents = file_get_contents($path);
+		$this->assertNotFalse($contents, "could not read {$path}");
+
+		return $contents;
 	}
 }

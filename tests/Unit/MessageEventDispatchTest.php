@@ -239,7 +239,7 @@ class MessageEventDispatchTest extends TestCase
 	 */
 	protected function complaintPayload(): array
 	{
-		$samples = json_decode(file_get_contents(dirname(__DIR__) . '/mock/message-event-samples.json'), true);
+		$samples = json_decode($this->getMockData('message-event-samples.json'), true);
 
 		foreach (new \RecursiveIteratorIterator(new \RecursiveArrayIterator($samples), \RecursiveIteratorIterator::SELF_FIRST) AS $value)
 		{

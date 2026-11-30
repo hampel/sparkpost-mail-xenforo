@@ -49,7 +49,7 @@ class TestModeSinkTest extends TestCase
 	protected function listenersFor(bool $testMode): array
 	{
 		return array_map(
-			fn($listener) => get_class($listener[0]),
+			fn($listener) => get_debug_type(is_array($listener) ? $listener[0] : $listener),
 			$this->dispatcherFor($testMode)->getListeners(MessageEvent::class)
 		);
 	}

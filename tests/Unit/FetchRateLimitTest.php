@@ -47,7 +47,7 @@ class FetchRateLimitTest extends TestCase
 	 */
 	protected function respondWith(int $status, array $headers = []): void
 	{
-		$response = new Response($status, $headers, json_encode([
+		$response = new Response($status, $headers, self::json([
 			'errors' => [['message' => 'Too many requests', 'code' => '1800']],
 		]));
 

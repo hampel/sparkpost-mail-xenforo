@@ -50,7 +50,7 @@ class SecretsDeclarationTest extends TestCase
 				continue;
 			}
 
-			$members = json_decode(file_get_contents($file), true)['sub_options'] ?? [];
+			$members = json_decode($this->readFile($file), true)['sub_options'] ?? [];
 
 			if (isset($parts[1]) && !in_array($parts[1], $members, true)
 				&& !in_array('*', $members, true))
@@ -92,7 +92,7 @@ class SecretsDeclarationTest extends TestCase
 
 			$file = $this->addOnRoot() . "/_output/options/{$optionId}.json";
 
-			foreach (json_decode(file_get_contents($file), true)['sub_options'] ?? [] AS $member)
+			foreach (json_decode($this->readFile($file), true)['sub_options'] ?? [] AS $member)
 			{
 				$path = "{$optionId}.{$member}";
 

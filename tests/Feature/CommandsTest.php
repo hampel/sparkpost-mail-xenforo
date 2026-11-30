@@ -165,7 +165,7 @@ class CommandsTest extends TestCase
 	{
 		$this->selectSparkPost(true);
 		$this->fakesErrors();
-		$this->fakesHttp([new Response(401, [], json_encode([
+		$this->fakesHttp([new Response(401, [], self::json([
 			'errors' => [['message' => 'Unauthorized.', 'code' => '401']],
 		]))], true);
 

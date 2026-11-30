@@ -52,7 +52,7 @@ class EventLogLevelsTest extends TestCase
 
 	public function test_the_fetch_job_logs_each_event_at_debug_and_its_counts_at_info(): void
 	{
-		$body = json_encode([
+		$body = self::json([
 			'results' => [
 				['type' => 'bounce', 'event_id' => '1111', 'rcpt_to' => 'member@example.com'],
 				['type' => 'bounce', 'event_id' => '2222'],

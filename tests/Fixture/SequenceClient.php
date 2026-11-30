@@ -19,7 +19,7 @@ class SequenceClient implements ClientInterface
     protected array $responses;
 
     /**
-     * @param array<string|false> $bodies
+     * @param array<string> $bodies
      */
     public function __construct(array $bodies)
     {

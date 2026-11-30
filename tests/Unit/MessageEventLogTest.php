@@ -65,7 +65,7 @@ class MessageEventLogTest extends TestCase
 		$this->assertSame('conversation_message', $context['campaign']);
 		$this->assertSame('1234567890', $context['transmissionId']);
 
-		$logged = json_encode($logger->records);
+		$logged = self::json($logger->records);
 		foreach (['probe-subject', 'probe-username', 'probe-other'] AS $needle)
 		{
 			$this->assertStringNotContainsString($needle, $logged);
