@@ -215,6 +215,10 @@ path a current user takes.
   SparkPost account. Nothing offline proves the API key, the sending domain, or that a message
   actually leaves. Check both transactional and non-transactional, since they take different
   paths.
+- **A What's New Digest sent with SparkPost selected**, on a forum running that add-on. The suite
+  proves the default, mass email and welcome email are marked correctly
+  (`TransactionalMarkingTest`), but it loads this add-on alone and cannot reach the
+  `SendDigest` opt-out. Check that the digest reaches SparkPost with `transactional` false.
 - **A failing send**, to confirm the error surfaces readably. SparkPost's own message and error
   code should appear in the dedicated fields, not just as raw JSON inside the generic error.
 - **Bounce processing end to end.** Send to a SparkPost sink address that generates a bounce,
