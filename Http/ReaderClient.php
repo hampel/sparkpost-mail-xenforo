@@ -36,8 +36,6 @@ class ReaderClient implements ClientInterface
 
     public function sendRequest(RequestInterface $request) : ResponseInterface
     {
-        $method = $this->trusted ? 'request' : 'requestUntrusted';
-
         // Reader merges these over its own defaults, so anything set here wins - notably do not
         // pass http_errors, which would turn error statuses back into exceptions
         $options = ['headers' => $this->flattenHeaders($request)];
@@ -48,17 +46,13 @@ class ReaderClient implements ClientInterface
             $options['body'] = $body;
         }
 
-        // an out-parameter the reader fills on failure
-        $error = null;
+        // named calls rather than a variable method, so the analysis sees $error filled by reference
+        $httpMethod = $request->getMethod();
+        $uri = (string) $request->getUri();
 
-        $response = $this->reader->$method(
-            $request->getMethod(),
-            (string) $request->getUri(),
-            [],
-            null,
-            $options,
-            $error
-        );
+        $response = $this->trusted
+            ? $this->reader->request($httpMethod, $uri, [], null, $options, $error)
+            : $this->reader->requestUntrusted($httpMethod, $uri, [], null, $options, $error);
 
         if (!$response)
         {

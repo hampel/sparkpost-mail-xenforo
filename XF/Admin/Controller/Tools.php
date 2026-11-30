@@ -48,11 +48,8 @@ class Tools extends XFCP_Tools
     {
         $mail = parent::getMail($user);
 
-        if ($mail instanceof \Hampel\SparkPostMail\XF\Mail\Mail)
-        {
-            // if we're running SparkPost, set this email to non-transactional
-            $mail->setTransactional(false);
-        }
+        // a no-op unless the message is a SparkPost one
+        $mail->setTransactional(false);
 
         return $mail;
     }
