@@ -1,6 +1,29 @@
 CHANGELOG
 =========
 
+5.1.2 (2026-12-01)
+------------------
+
+* bugfix: on a forum running `Hampel/Monolog`, the message event fetch job failed when SparkPost 
+rate-limited it, instead of waiting as long as SparkPost asked, so the next cron run tried again 
+at once. A rate limit is now logged as a warning only, and no longer writes a server error log 
+entry. A failed fetch still writes one, now prefixed `SparkPostMail: ` like the add-on's others
+* logging: each message event fetched or processed is now logged at `debug` rather than `info`, 
+while the jobs' counts and every bounce, unsubscribe or spam complaint acted on stay at `info`. 
+The per-event line no longer includes the email's subject, which is usually a thread or 
+conversation title, or SparkPost's raw recipient metadata, and the member is identified by 
+`user_id` alone, without the username
+* bugfix: the fetch job's count of stored events included events it skipped for having no 
+recipient
+* bugfix: the jobs did not pass their attempt count on to XenForo, so its retry back-off treated 
+every failed run as the first
+* several conditions that were fatal errors now fail safely: the SparkPost mail settings applied 
+to a message that is not a SparkPost one, a `monolog` service that is not the Monolog add-on, 
+and a malformed timestamp in a message event. Building the API client with no API key now says 
+so, rather than raising a `TypeError`
+* a forum running the Admin API can now run the `sparkpost:validate` checks over it, except the 
+one that calls SparkPost
+
 5.1.1 (2026-11-03)
 ------------------
 
