@@ -52,7 +52,7 @@ class ProcessBatchSizingTest extends TestCase
 
 		$result = $this->runJob();
 
-		$this->assertEquals(1000, $result->data['batch'], 'the batch ceiling passed at the call site');
+		$this->assertEquals(1000, $this->dataOf($result)['batch'], 'the batch ceiling passed at the call site');
 	}
 
 	/**
@@ -66,9 +66,9 @@ class ProcessBatchSizingTest extends TestCase
 
 		$result = $this->runJob(['total_events' => 10, 'run_count' => 2]);
 
-		$this->assertEquals(4, $result->data['events_processed'], 'events_processed is this run only');
-		$this->assertEquals(14, $result->data['total_events'], 'total_events accumulates');
-		$this->assertEquals(3, $result->data['run_count'], 'run_count incremented');
+		$this->assertEquals(4, $this->dataOf($result)['events_processed'], 'events_processed is this run only');
+		$this->assertEquals(14, $this->dataOf($result)['total_events'], 'total_events accumulates');
+		$this->assertEquals(3, $this->dataOf($result)['run_count'], 'run_count incremented');
 	}
 
 	/**
@@ -84,7 +84,7 @@ class ProcessBatchSizingTest extends TestCase
 		$result = $this->runJob(['total_events' => 7]);
 
 		$this->assertTrue($result->completed, 'an empty batch must not resume');
-		$this->assertStringContainsString('7 events processed', $result->statusMessage);
+		$this->assertStringContainsString('7 events processed', $this->statusOf($result));
 	}
 
 	public function test_a_non_empty_batch_resumes(): void

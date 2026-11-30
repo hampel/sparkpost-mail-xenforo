@@ -91,6 +91,30 @@ abstract class TestCase extends BaseTestCase
 		return $found;
 	}
 
+	/**
+	 * What a job carries into its next run. JobResult declares no type for it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	protected function dataOf(\XF\Job\JobResult $result): array
+	{
+		$data = [];
+
+		foreach ($this->digArray($result->data) AS $key => $value)
+		{
+			$data[(string) $key] = $value;
+		}
+
+		return $data;
+	}
+
+	protected function statusOf(\XF\Job\JobResult $result): string
+	{
+		$this->assertIsString($result->statusMessage);
+
+		return $result->statusMessage;
+	}
+
 	protected static function json(mixed $value): string
 	{
 		return json_encode($value, JSON_THROW_ON_ERROR);

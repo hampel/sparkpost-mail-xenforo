@@ -83,7 +83,7 @@ class EventLogLevelsTest extends TestCase
 		$result = $this->makeJob(FetchMessageEventsJob::class)->run(10);
 
 		// the event with no recipient is skipped, so it is not counted as stored
-		$this->assertStringContainsString('1 events stored', $result->statusMessage);
+		$this->assertStringContainsString('1 events stored', $this->statusOf($result));
 
 		$levels = $this->levels();
 		$this->assertSame('info', $levels['Message events found'] ?? null);

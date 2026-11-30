@@ -247,7 +247,13 @@ class MessageEventDispatchTest extends TestCase
 		{
 			if (is_array($value) && ($value['type'] ?? null) === 'spam_complaint')
 			{
-				return $value;
+				$payload = [];
+				foreach ($value AS $key => $field)
+				{
+					$payload[(string) $key] = $field;
+				}
+
+				return $payload;
 			}
 		}
 

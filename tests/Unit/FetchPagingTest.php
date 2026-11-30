@@ -57,9 +57,9 @@ class FetchPagingTest extends TestCase
 		$result = $this->runJob();
 
 		$this->assertFalse($result->completed);
-		$this->assertNotEmpty($result->data['cursor']);
-		$this->assertEquals(7, $result->data['total_events']);
-		$this->assertEquals(5, $result->data['events_stored']);
+		$this->assertNotEmpty($this->dataOf($result)['cursor']);
+		$this->assertEquals(7, $this->dataOf($result)['total_events']);
+		$this->assertEquals(5, $this->dataOf($result)['events_stored']);
 	}
 
 	public function test_the_cursor_is_followed_and_the_job_completes_on_the_last_page(): void
@@ -72,11 +72,11 @@ class FetchPagingTest extends TestCase
 		});
 
 		$first = $this->runJob();
-		$second = $this->runJob($first->data);
+		$second = $this->runJob($this->dataOf($first));
 
 		$this->assertTrue($second->completed);
 		// complete() deliberately returns no data; the count is in the status message
-		$this->assertStringContainsString('7 events stored', $second->statusMessage);
+		$this->assertStringContainsString('7 events stored', $this->statusOf($second));
 	}
 
 	/**
@@ -93,7 +93,7 @@ class FetchPagingTest extends TestCase
 			$mock->allows()->setMessageEventCache(m::any(), m::any(), m::any());
 		});
 
-		$this->runJob($this->runJob()->data);
+		$this->runJob($this->dataOf($this->runJob()));
 
 		$this->assertCount(2, $this->client->requestedUris);
 

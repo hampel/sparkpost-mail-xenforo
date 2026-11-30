@@ -44,7 +44,14 @@ class ValidateDeclarationTest extends TestCase
 		foreach ($this->digArray($this->validators(), 'Hampel/SparkPostMail', 'checks') AS $id => $check)
 		{
 			$this->assertIsArray($check);
-			$checks[(string) $id] = $check;
+
+			$keyed = [];
+			foreach ($check AS $key => $value)
+			{
+				$keyed[(string) $key] = $value;
+			}
+
+			$checks[(string) $id] = $keyed;
 		}
 
 		return $checks;
@@ -140,6 +147,7 @@ class ValidateDeclarationTest extends TestCase
 				$method = $check['method'];
 				$this->assertIsString($method);
 				$rows = $checks->$method();
+				$this->assertIsArray($rows, "$method() did not return an array");
 
 				$this->assertNotEmpty($rows, "$method() returned no rows");
 				$this->assertTrue(array_is_list($rows), "$method() did not return a list");

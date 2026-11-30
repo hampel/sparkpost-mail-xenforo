@@ -205,10 +205,14 @@ class LoggerFallbackTest extends TestCase
 		$this->withoutMonolog();
 
 		$subject = $this->{$consumer}();
+		$this->assertIsObject($subject);
 
 		foreach (['debug', 'info', 'notice', 'warning', 'error'] as $level)
 		{
-			$subject->$level("probe {$level}", ['context' => 'value']);
+			// the consumers use LoggerTrait without declaring LoggerInterface, so call by name
+			$log = [$subject, $level];
+			$this->assertIsCallable($log);
+			$log("probe {$level}", ['context' => 'value']);
 		}
 
 		$this->assertInstanceOf(NullLogger::class, $this->app()->container('sparkpostmail.log'));
