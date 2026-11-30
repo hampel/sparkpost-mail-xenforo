@@ -7,6 +7,16 @@ use XF\Mvc\Entity\ArrayCollection;
 
 class ProcessMessageEventsJob extends AbstractLoggingJob
 {
+	/**
+	 * Redeclared only to give it a shape; AbstractJob's constructor fills it from $defaultData and
+	 * the queued row.
+	 *
+	 * @var array{
+	 *     batch: int, run_count: int, run_time: float|int, events_processed: int, total_events: int,
+	 * }
+	 */
+	protected $data;
+
 	protected $defaultData = [
 		'batch' => 100,
         'run_count' => 0,

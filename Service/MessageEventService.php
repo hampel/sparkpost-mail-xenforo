@@ -29,7 +29,9 @@ class MessageEventService extends AbstractService
      */
     protected function setup()
     {
-        $this->setLogger($this->app->container('sparkpostmail.log'));
+        /** @var \Psr\Log\LoggerInterface $logger bound by Listener::appSetup(), never null */
+        $logger = $this->app->container('sparkpostmail.log');
+        $this->setLogger($logger);
         $this->setContext(['service' => MessageEventService::class]);
     }
 

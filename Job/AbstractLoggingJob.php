@@ -14,8 +14,13 @@ abstract class AbstractLoggingJob extends AbstractJob
     {
         parent::__construct($app, $jobId, $data, $previousAttempts);
 
-        $this->setLogger($app->container('sparkpostmail.log'));
+        /** @var \Psr\Log\LoggerInterface $logger bound by Listener::appSetup(), never null */
+        $logger = $app->container('sparkpostmail.log');
+        /** @var \Hampel\SparkPostMail\SubContainer\SparkPost $api */
+        $api = $app->container('sparkpostmail.api');
+
+        $this->setLogger($logger);
         $this->setContext(['jobId' => $jobId, 'job' => get_class($this)]);
-        $this->setApi($app->container('sparkpostmail.api'));
+        $this->setApi($api);
     }
 }

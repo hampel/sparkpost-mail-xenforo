@@ -84,7 +84,7 @@ class MessageEventRepository extends Repository
 	/**
 	 * @param int $last_run
 	 * @param int $run_count
-	 * @param float $run_time
+	 * @param float|int $run_time
 	 * @return void
 	 */
 	public function setMessageEventCache($last_run, $run_count, $run_time)

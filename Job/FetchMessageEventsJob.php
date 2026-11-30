@@ -8,6 +8,17 @@ use XF\Job\JobResult;
 
 class FetchMessageEventsJob extends AbstractLoggingJob
 {
+	/**
+	 * Redeclared only to give it a shape; AbstractJob's constructor fills it from $defaultData and
+	 * the queued row.
+	 *
+	 * @var array{
+	 *     cursor: string|null, query_start: int|null, run_count: int, run_time: float|int,
+	 *     total_events: int, events_stored: int,
+	 * }
+	 */
+	protected $data;
+
 	protected $defaultData = [
 		'cursor' => null,
 		'query_start' => null,
@@ -176,13 +187,16 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 
 	public function complete() : JobResult
 	{
+		// run() sets it before anything else, so this is only for a complete() called on its own
+		$queryStart = $this->data['query_start'] ?? \XF::$time;
+
 		$this->info('Job complete', [
 			'events_stored' => $this->data['events_stored'],
-			'started' => $this->timestampToDateString($this->data['query_start']),
+			'started' => $this->timestampToDateString($queryStart),
 			'run_count' => $this->data['run_count'],
 			'run_time' => $this->data['run_time'],
 		]);
-		$this->repository()->setMessageEventCache($this->data['query_start'], $this->data['run_count'], $this->data['run_time']);
+		$this->repository()->setMessageEventCache($queryStart, $this->data['run_count'], $this->data['run_time']);
 
 		return JobResult::newComplete($this->jobId, [], sprintf("Job complete: %d events stored for processing", $this->data['events_stored']));
 	}

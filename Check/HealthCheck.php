@@ -177,6 +177,9 @@ class HealthCheck
 
 	protected function api(): SparkPost
 	{
-		return $this->app->container('sparkpostmail.api');
+		/** @var SparkPost $api bound by Listener::appSetup() */
+		$api = $this->app->container('sparkpostmail.api');
+
+		return $api;
 	}
 }

@@ -29,8 +29,11 @@ class SparkPost extends AbstractSubContainer
 		{
 			// A manually configured API url means a dev server on localhost, which the untrusted
 			// path's SSRF checks reject - that, and only that, is what the trusted flag is for.
+			/** @var \XF\SubContainer\Http $http */
+			$http = $this->parent['http'];
+
 			return new ReaderClient(
-				$this->parent['http']->reader(),
+				$http->reader(),
 				(bool) $this->app->config('sparkPostApi')
 			);
 		};
@@ -54,6 +57,7 @@ class SparkPost extends AbstractSubContainer
 			$apiKey = EmailTransport::getApiKey()
 				?? throw new \LogicException('SparkPost is not the selected transport, so there is no API key');
 			$customApi = $this->app->config('sparkPostApi');
+			$customApi = is_string($customApi) && $customApi !== '' ? $customApi : null;
 
 			$config = $customApi ? new Config($apiKey, $customApi) : Config::forRegion($apiKey);
 
@@ -130,7 +134,10 @@ class SparkPost extends AbstractSubContainer
 	 */
 	public function transport()
 	{
-		return $this->container['transport'];
+		/** @var SparkPostTransport $value */
+		$value = $this->container['transport'];
+
+		return $value;
 	}
 
 	/**
@@ -138,7 +145,10 @@ class SparkPost extends AbstractSubContainer
 	 */
 	public function sparkpost()
 	{
-		return $this->container['sparkpost'];
+		/** @var SparkPostClient $value */
+		$value = $this->container['sparkpost'];
+
+		return $value;
 	}
 
 	/**
@@ -146,7 +156,10 @@ class SparkPost extends AbstractSubContainer
 	 */
 	public function getMessageEventTypes()
 	{
-		return $this->container['message_event_types'];
+		/** @var EventType[] $value */
+		$value = $this->container['message_event_types'];
+
+		return $value;
 	}
 
 	/**

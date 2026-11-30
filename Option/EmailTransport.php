@@ -27,7 +27,9 @@ class EmailTransport extends AbstractOption
 	public static function getApiKey()
 	{
 		$transport = self::get();
-		return $transport['emailTransport'] == 'sparkpost' ? $transport['apiKey'] : null;
+		$apiKey = $transport['apiKey'] ?? null;
+
+		return $transport['emailTransport'] == 'sparkpost' && is_string($apiKey) ? $apiKey : null;
 	}
 
 	/**

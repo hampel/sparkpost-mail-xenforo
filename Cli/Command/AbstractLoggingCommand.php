@@ -27,9 +27,14 @@ abstract class AbstractLoggingCommand extends AbstractCommand
     {
         // set up our logging
         $this->output = $output;
-        $this->setLogger(\XF::app()->container('sparkpostmail.log'));
+        /** @var \Psr\Log\LoggerInterface $logger bound by Listener::appSetup(), never null */
+        $logger = \XF::app()->container('sparkpostmail.log');
+        /** @var \Hampel\SparkPostMail\SubContainer\SparkPost $api */
+        $api = \XF::app()->container('sparkpostmail.api');
+
+        $this->setLogger($logger);
         $this->setContext(['command' => $this->getName()]);
-        $this->setApi(\XF::app()->container('sparkpostmail.api'));
+        $this->setApi($api);
     }
 
     /**

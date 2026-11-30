@@ -82,7 +82,9 @@ class Listener
 	{
 		if (EmailTransport::isSparkPostEnabled())
 		{
-			$transport = $container['sparkpostmail.api']->transport();
+			/** @var SparkPost $api */
+			$api = $container['sparkpostmail.api'];
+			$transport = $api->transport();
 		}
 	}
 
