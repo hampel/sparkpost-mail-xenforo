@@ -67,7 +67,7 @@ class TransportLoggerCycleTest extends TestCase
 		};
 	}
 
-	public function test_building_the_transport_does_not_resolve_the_logger()
+	public function test_building_the_transport_does_not_resolve_the_logger(): void
 	{
 		$this->selectSparkPost();
 		$this->bindMailBuildingLogger($depth);
@@ -78,7 +78,7 @@ class TransportLoggerCycleTest extends TestCase
 		$this->assertSame(0, $depth, 'building the transport resolved sparkpostmail.log');
 	}
 
-	public function test_building_the_api_client_does_not_resolve_the_logger()
+	public function test_building_the_api_client_does_not_resolve_the_logger(): void
 	{
 		$this->selectSparkPost();
 		$this->bindMailBuildingLogger($depth);
@@ -89,11 +89,12 @@ class TransportLoggerCycleTest extends TestCase
 		$this->assertSame(0, $depth, 'building the API client resolved sparkpostmail.log');
 	}
 
-	public function test_the_lazy_logger_resolves_on_first_use_and_only_once()
+	public function test_the_lazy_logger_resolves_on_first_use_and_only_once(): void
 	{
 		$calls = 0;
 		$inner = new class extends \Psr\Log\AbstractLogger {
-			public $records = [];
+			/** @var list<array{mixed, mixed, array<mixed>}> */
+			public array $records = [];
 			public function log($level, $message, array $context = []): void
 			{
 				$this->records[] = [$level, $message, $context];

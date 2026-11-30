@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class MessageEventDispatchTest extends TestCase
 {
 	#[DataProvider('ignoredTypes')]
-	public function test_delivery_side_events_are_ignored_without_reaching_a_handler(string $type)
+	public function test_delivery_side_events_are_ignored_without_reaching_a_handler(string $type): void
 	{
 		$this->expectLoggedAction('ignore');
 
@@ -29,6 +29,9 @@ class MessageEventDispatchTest extends TestCase
 		$this->app()->service(MessageEventService::class)->processEvent($this->event($type));
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function ignoredTypes(): array
 	{
 		return [
@@ -48,7 +51,7 @@ class MessageEventDispatchTest extends TestCase
 	 * dashboard.
 	 */
 	#[DataProvider('generationFailureRecipients')]
-	public function test_a_generation_failure_warns_and_takes_no_action(bool $member)
+	public function test_a_generation_failure_warns_and_takes_no_action(bool $member): void
 	{
 		$logger = $this->recordingLogger();
 
@@ -76,6 +79,9 @@ class MessageEventDispatchTest extends TestCase
 		$this->assertNotContains('probe@example.com', $warnings[0][2], 'log the user_id, not the address');
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function generationFailureRecipients(): array
 	{
 		return [
@@ -88,7 +94,7 @@ class MessageEventDispatchTest extends TestCase
 	 * A type SparkPost adds later is logged rather than silently dropped, which is the only way
 	 * anyone would find out it needs handling.
 	 */
-	public function test_an_unrecognised_message_type_is_logged_as_unknown()
+	public function test_an_unrecognised_message_type_is_logged_as_unknown(): void
 	{
 		$this->expectLoggedAction('unknown');
 
@@ -96,7 +102,7 @@ class MessageEventDispatchTest extends TestCase
 	}
 
 	#[DataProvider('bounceTypes')]
-	public function test_the_bounce_family_reaches_the_bounce_processor(string $type)
+	public function test_the_bounce_family_reaches_the_bounce_processor(string $type): void
 	{
 		$processor = m::mock(Processor::class);
 		$processor->expects()->takeBounceAction(m::any(), 'hard', m::any())->andReturns('hard');
@@ -114,6 +120,9 @@ class MessageEventDispatchTest extends TestCase
 		$this->app()->service(MessageEventService::class)->processEvent($event);
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function bounceTypes(): array
 	{
 		return [
@@ -135,7 +144,7 @@ class MessageEventDispatchTest extends TestCase
 	 * development forum happens to hold; the subclass then supplies the member, which is the one
 	 * thing a fixture cannot.
 	 */
-	public function test_a_real_spam_complaint_stops_non_transactional_mail_only()
+	public function test_a_real_spam_complaint_stops_non_transactional_mail_only(): void
 	{
 		// before mockDatabase(): building a User reads its column defaults through the database
 		$user = $this->event('spam_complaint')->user;
@@ -195,7 +204,7 @@ class MessageEventDispatchTest extends TestCase
 	 * processUnsubscribe()'s transactional branch, whose fallback is stopAll().
 	 */
 	#[DataProvider('transactionalFlags')]
-	public function test_a_spam_complaint_ignores_the_transactional_flag(bool $transactional)
+	public function test_a_spam_complaint_ignores_the_transactional_flag(bool $transactional): void
 	{
 		$service = $this->app()->service(MessageEventService::class);
 
@@ -214,6 +223,9 @@ class MessageEventDispatchTest extends TestCase
 		$service->processEvent($event);
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function transactionalFlags(): array
 	{
 		return [
@@ -222,6 +234,9 @@ class MessageEventDispatchTest extends TestCase
 		];
 	}
 
+	/**
+	 * @return array<string, mixed>
+	 */
 	protected function complaintPayload(): array
 	{
 		$samples = json_decode(file_get_contents(dirname(__DIR__) . '/mock/message-event-samples.json'), true);
@@ -238,7 +253,7 @@ class MessageEventDispatchTest extends TestCase
 	}
 
 	#[DataProvider('unsubscribeTypes')]
-	public function test_both_unsubscribe_types_reach_the_email_stopper(string $type)
+	public function test_both_unsubscribe_types_reach_the_email_stopper(string $type): void
 	{
 		$service = $this->app()->service(MessageEventService::class);
 
@@ -256,6 +271,9 @@ class MessageEventDispatchTest extends TestCase
 		$service->processEvent($event);
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function unsubscribeTypes(): array
 	{
 		return [
@@ -269,7 +287,7 @@ class MessageEventDispatchTest extends TestCase
 	 * of what SparkPost said, not only of what was done about it - but with a null user and an
 	 * empty action.
 	 */
-	public function test_an_event_for_an_unknown_recipient_is_logged_with_no_user_and_no_action()
+	public function test_an_event_for_an_unknown_recipient_is_logged_with_no_user_and_no_action(): void
 	{
 		$this->mockRepository('Hampel\SparkPostMail:MessageEvent', function ($mock)
 		{

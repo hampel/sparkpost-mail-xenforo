@@ -18,7 +18,7 @@ class StrictLogger extends AbstractLogger
 		LogLevel::WARNING, LogLevel::NOTICE, LogLevel::INFO, LogLevel::DEBUG,
 	];
 
-	/** @var list<array{string, string, array}> */
+	/** @var list<array{string, string, array<mixed>}> */
 	public array $records = [];
 
 	/**

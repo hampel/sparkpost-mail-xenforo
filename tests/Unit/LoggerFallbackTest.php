@@ -65,16 +65,17 @@ class LoggerFallbackTest extends TestCase
 	 * binding: Hampel/Monolog 5.x takes a per-channel minimum log level keyed on exactly this
 	 * string, so renaming it would silently detach any such override.
 	 */
-	public function test_the_channel_comes_from_monolog_4x_through_newChannel()
+	public function test_the_channel_comes_from_monolog_4x_through_newChannel(): void
 	{
 		$channel = new NullLogger();
 
 		$monolog = new class($channel) {
+			/** @var list<string> */
 			public array $asked = [];
 
-			public function __construct(private $channel) {}
+			public function __construct(private NullLogger $channel) {}
 
-			public function newChannel($name)
+			public function newChannel(string $name): NullLogger
 			{
 				$this->asked[] = $name;
 
@@ -102,23 +103,24 @@ class LoggerFallbackTest extends TestCase
 	 * must be asked through channel() - otherwise the add-on would be riding a deprecation on
 	 * every install and nothing would say so.
 	 */
-	public function test_the_channel_comes_from_monolog_5x_through_channel()
+	public function test_the_channel_comes_from_monolog_5x_through_channel(): void
 	{
 		$channel = new NullLogger();
 
 		$monolog = new class($channel) {
+			/** @var list<string> */
 			public array $asked = [];
 
-			public function __construct(private $channel) {}
+			public function __construct(private NullLogger $channel) {}
 
-			public function channel($name)
+			public function channel(string $name): NullLogger
 			{
 				$this->asked[] = "channel:{$name}";
 
 				return $this->channel;
 			}
 
-			public function newChannel($name)
+			public function newChannel(string $name): NullLogger
 			{
 				$this->asked[] = "newChannel:{$name}";
 
@@ -140,14 +142,14 @@ class LoggerFallbackTest extends TestCase
 		);
 	}
 
-	public function test_the_log_channel_falls_back_to_a_null_logger()
+	public function test_the_log_channel_falls_back_to_a_null_logger(): void
 	{
 		$this->withoutMonolog();
 
 		$this->assertInstanceOf(NullLogger::class, $this->app()->container('sparkpostmail.log'));
 	}
 
-	public function test_the_bounce_processing_service_constructs_without_monolog()
+	public function test_the_bounce_processing_service_constructs_without_monolog(): void
 	{
 		$this->withoutMonolog();
 
@@ -157,7 +159,7 @@ class LoggerFallbackTest extends TestCase
 		);
 	}
 
-	public function test_the_message_event_jobs_construct_without_monolog()
+	public function test_the_message_event_jobs_construct_without_monolog(): void
 	{
 		$this->withoutMonolog();
 
@@ -165,7 +167,7 @@ class LoggerFallbackTest extends TestCase
 		$this->assertInstanceOf(ProcessMessageEventsJob::class, $this->app()->job(ProcessMessageEventsJob::class, 2));
 	}
 
-	public function test_the_sparkpost_client_constructs_without_monolog()
+	public function test_the_sparkpost_client_constructs_without_monolog(): void
 	{
 		$this->withoutMonolog();
 
@@ -179,7 +181,7 @@ class LoggerFallbackTest extends TestCase
 	 * check, and its constructor types the parameter, so a null from the container still fatals.
 	 */
 	#[DataProvider('loggingConsumers')]
-	public function test_every_log_level_works_without_monolog(string $consumer)
+	public function test_every_log_level_works_without_monolog(string $consumer): void
 	{
 		$this->withoutMonolog();
 
@@ -193,6 +195,9 @@ class LoggerFallbackTest extends TestCase
 		$this->assertInstanceOf(NullLogger::class, $this->app()->container('sparkpostmail.log'));
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function loggingConsumers(): array
 	{
 		return [
@@ -202,7 +207,7 @@ class LoggerFallbackTest extends TestCase
 		];
 	}
 
-	protected function makeService() { return $this->app()->service(MessageEventService::class); }
-	protected function makeFetchJob() { return $this->app()->job(FetchMessageEventsJob::class, 901); }
-	protected function makeProcessJob() { return $this->app()->job(ProcessMessageEventsJob::class, 902); }
+	protected function makeService(): MessageEventService { return $this->app()->service(MessageEventService::class); }
+	protected function makeFetchJob(): ?\XF\Job\AbstractJob { return $this->app()->job(FetchMessageEventsJob::class, 901); }
+	protected function makeProcessJob(): ?\XF\Job\AbstractJob { return $this->app()->job(ProcessMessageEventsJob::class, 902); }
 }

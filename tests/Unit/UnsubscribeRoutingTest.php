@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class UnsubscribeRoutingTest extends TestCase
 {
 	#[DataProvider('transactionalCampaigns')]
-	public function test_a_transactional_unsubscribe_stops_only_the_matching_content_type(string $campaign, string $expectedStop)
+	public function test_a_transactional_unsubscribe_stops_only_the_matching_content_type(string $campaign, string $expectedStop): void
 	{
 		// resolve the service under test BEFORE mocking the factory - mockService() replaces the
 		// container's whole 'service' factory, so every later app()->service() call is a mock
@@ -37,6 +37,9 @@ class UnsubscribeRoutingTest extends TestCase
 		$this->assertEquals('unsubscribe', $service->processUnsubscribe($this->event($campaign, true)));
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function transactionalCampaigns(): array
 	{
 		return [
@@ -58,7 +61,7 @@ class UnsubscribeRoutingTest extends TestCase
 	 * map: stopAll() disables every email XenForo sends this user, transactional included.
 	 */
 	#[DataProvider('unmatchedCampaigns')]
-	public function test_an_unrecognised_transactional_campaign_stops_everything(?string $campaign)
+	public function test_an_unrecognised_transactional_campaign_stops_everything(?string $campaign): void
 	{
 		$service = $this->app()->service(MessageEventService::class);
 
@@ -76,7 +79,7 @@ class UnsubscribeRoutingTest extends TestCase
 	 * transactional mail working, because the board still has to be able to talk to the account.
 	 */
 	#[DataProvider('unmatchedCampaigns')]
-	public function test_an_unrecognised_non_transactional_campaign_stops_only_mailing_lists(?string $campaign)
+	public function test_an_unrecognised_non_transactional_campaign_stops_only_mailing_lists(?string $campaign): void
 	{
 		$service = $this->app()->service(MessageEventService::class);
 
@@ -90,6 +93,9 @@ class UnsubscribeRoutingTest extends TestCase
 		$this->assertEquals('unsubscribe', $service->processUnsubscribe($this->event($campaign, false)));
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function unmatchedCampaigns(): array
 	{
 		return [
@@ -103,7 +109,7 @@ class UnsubscribeRoutingTest extends TestCase
 	 * prepared_email is the one non-transactional template the add-on knows: XF\Job\UserEmail and
 	 * the Welcome service both send under it.
 	 */
-	public function test_a_prepared_email_unsubscribe_stops_the_mailing_list_subscription()
+	public function test_a_prepared_email_unsubscribe_stops_the_mailing_list_subscription(): void
 	{
 		$service = $this->app()->service(MessageEventService::class);
 
@@ -121,7 +127,7 @@ class UnsubscribeRoutingTest extends TestCase
 	 * The non-transactional map is extensible so another add-on's own mail can route somewhere
 	 * better than the stop-everything-non-transactional fallback.
 	 */
-	public function test_another_addon_can_add_to_the_non_transactional_map()
+	public function test_another_addon_can_add_to_the_non_transactional_map(): void
 	{
 		$this->app()->extension()->addListener(
 			'sparkpostmail_non_transactional_stop_map',
@@ -144,7 +150,7 @@ class UnsubscribeRoutingTest extends TestCase
 	 * mail under its own template gets the stop-everything fallback, which is worth knowing before
 	 * assuming the event covers both.
 	 */
-	public function test_the_event_does_not_reach_the_transactional_map()
+	public function test_the_event_does_not_reach_the_transactional_map(): void
 	{
 		$this->app()->extension()->addListener(
 			'sparkpostmail_non_transactional_stop_map',
@@ -168,7 +174,7 @@ class UnsubscribeRoutingTest extends TestCase
 	 * which is what another add-on depends on and what the effect-based tests above cannot
 	 * distinguish from a hard-coded map.
 	 */
-	public function test_the_non_transactional_map_is_offered_for_extension()
+	public function test_the_non_transactional_map_is_offered_for_extension(): void
 	{
 		$this->fakesEvents();
 
@@ -191,7 +197,7 @@ class UnsubscribeRoutingTest extends TestCase
 	 * afterwards, so this only means anything if the framework snapshots arguments at fire time
 	 * rather than holding the reference.
 	 */
-	public function test_the_map_is_offered_with_the_add_ons_own_defaults()
+	public function test_the_map_is_offered_with_the_add_ons_own_defaults(): void
 	{
 		$this->fakesEvents();
 
@@ -215,7 +221,7 @@ class UnsubscribeRoutingTest extends TestCase
 	 * The transactional branch has no extension point, which is the asymmetry
 	 * test_the_event_does_not_reach_the_transactional_map() pins from the other side.
 	 */
-	public function test_no_event_is_offered_on_the_transactional_branch()
+	public function test_no_event_is_offered_on_the_transactional_branch(): void
 	{
 		$this->fakesEvents();
 

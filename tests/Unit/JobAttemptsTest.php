@@ -12,6 +12,9 @@ use Tests\TestCase;
  */
 class JobAttemptsTest extends TestCase
 {
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function jobs(): array
 	{
 		return [
@@ -21,7 +24,7 @@ class JobAttemptsTest extends TestCase
 	}
 
 	#[DataProvider('jobs')]
-	public function test_the_attempt_count_reaches_the_job(string $class)
+	public function test_the_attempt_count_reaches_the_job(string $class): void
 	{
 		$job = $this->app()->job($class, 1, [], 3);
 

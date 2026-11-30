@@ -25,12 +25,12 @@ class SecretsDeclarationTest extends TestCase
 
 	private const CREDENTIAL = '/key|token|secret|password|webhook/i';
 
-	public function test_it_declares_this_add_on_only()
+	public function test_it_declares_this_add_on_only(): void
 	{
 		$this->assertSame(['Hampel/SparkPostMail'], array_keys($this->declarations()));
 	}
 
-	public function test_every_declared_secret_is_an_option_this_add_on_has_or_a_named_exception()
+	public function test_every_declared_secret_is_an_option_this_add_on_has_or_a_named_exception(): void
 	{
 		$problems = [];
 
@@ -68,7 +68,7 @@ class SecretsDeclarationTest extends TestCase
 	 * with this test absent, removing `emailTransport.apiKey` from the declaration failed
 	 * nothing at all. Every foreign secret named above must therefore be asserted directly.
 	 */
-	public function test_every_foreign_secret_is_still_declared()
+	public function test_every_foreign_secret_is_still_declared(): void
 	{
 		$this->assertSame(
 			[],
@@ -77,7 +77,7 @@ class SecretsDeclarationTest extends TestCase
 		);
 	}
 
-	public function test_an_option_or_member_that_reads_like_a_credential_is_declared_or_decided()
+	public function test_an_option_or_member_that_reads_like_a_credential_is_declared_or_decided(): void
 	{
 		$decided = array_merge(self::NOT_SECRETS, $this->declared()['options']);
 
@@ -112,7 +112,7 @@ class SecretsDeclarationTest extends TestCase
 	 * because this add-on reads the key through $app->config() at a container seam rather than
 	 * through a static getter of its own.
 	 */
-	public function test_every_claimed_config_key_is_one_the_add_on_reads()
+	public function test_every_claimed_config_key_is_one_the_add_on_reads(): void
 	{
 		$source = '';
 
@@ -134,6 +134,9 @@ class SecretsDeclarationTest extends TestCase
 		$this->assertSame([], $unread, 'a claimed config.php key this add-on never reads');
 	}
 
+	/**
+	 * @return array<string, array<string, mixed>>
+	 */
 	private function declarations(): array
 	{
 		$declarations = [];
@@ -142,11 +145,17 @@ class SecretsDeclarationTest extends TestCase
 		return $declarations;
 	}
 
+	/**
+	 * @return array<string, mixed>
+	 */
 	private function declared(): array
 	{
 		return $this->declarations()['Hampel/SparkPostMail'] + ['options' => [], 'config' => []];
 	}
 
+	/**
+	 * @return list<string>
+	 */
 	private function optionIds(): array
 	{
 		$ids = [];

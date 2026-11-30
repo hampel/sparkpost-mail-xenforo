@@ -23,7 +23,7 @@ class ProcessBatchSizingTest extends TestCase
 	 * The first run has no stored batch, so $defaultData supplies it. Getting this wrong is
 	 * invisible in a job result - it only shows up as the size of the first query.
 	 */
-	public function test_the_first_run_asks_for_the_default_batch_of_100()
+	public function test_the_first_run_asks_for_the_default_batch_of_100(): void
 	{
 		$this->expectUnprocessed(100, 3);
 		$this->expectProcessed(3);
@@ -31,7 +31,7 @@ class ProcessBatchSizingTest extends TestCase
 		$this->runJob();
 	}
 
-	public function test_a_stored_batch_size_is_what_the_next_run_asks_for()
+	public function test_a_stored_batch_size_is_what_the_next_run_asks_for(): void
 	{
 		$this->expectUnprocessed(250, 3);
 		$this->expectProcessed(3);
@@ -45,7 +45,7 @@ class ProcessBatchSizingTest extends TestCase
 	 * fraction is tiny here. The 1000 passed at the call site is what stops it, and it is the
 	 * add-on's number rather than a XenForo default.
 	 */
-	public function test_a_fast_run_is_capped_at_the_thousand_event_ceiling()
+	public function test_a_fast_run_is_capped_at_the_thousand_event_ceiling(): void
 	{
 		$this->expectUnprocessed(100, 3);
 		$this->expectProcessed(3);
@@ -59,7 +59,7 @@ class ProcessBatchSizingTest extends TestCase
 	 * The counters are what getStatusMessage() reports and what the next run's sizing reads, so
 	 * events_processed is per-run and total_events accumulates across runs.
 	 */
-	public function test_the_run_and_total_counters_accumulate_separately()
+	public function test_the_run_and_total_counters_accumulate_separately(): void
 	{
 		$this->expectUnprocessed(100, 4);
 		$this->expectProcessed(4);
@@ -75,7 +75,7 @@ class ProcessBatchSizingTest extends TestCase
 	 * Nothing left to process is how the job ends. It must not resume, or the cron entry queues a
 	 * job that can never finish.
 	 */
-	public function test_an_empty_batch_completes_rather_than_resuming()
+	public function test_an_empty_batch_completes_rather_than_resuming(): void
 	{
 		$this->expectUnprocessed(100, 0);
 
@@ -87,7 +87,7 @@ class ProcessBatchSizingTest extends TestCase
 		$this->assertStringContainsString('7 events processed', $result->statusMessage);
 	}
 
-	public function test_a_non_empty_batch_resumes()
+	public function test_a_non_empty_batch_resumes(): void
 	{
 		$this->expectUnprocessed(100, 1);
 		$this->expectProcessed(1);
@@ -95,6 +95,9 @@ class ProcessBatchSizingTest extends TestCase
 		$this->assertFalse($this->runJob()->completed, 'there may be more events waiting');
 	}
 
+	/**
+	 * @param array<string, mixed> $data
+	 */
 	protected function runJob(array $data = []): JobResult
 	{
 		return $this->app()->job(ProcessMessageEventsJob::class, 1, $data)->run(10);

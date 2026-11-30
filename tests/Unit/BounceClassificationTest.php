@@ -23,7 +23,7 @@ class BounceClassificationTest extends TestCase
 	 * @param string      $expectedResult what processBounce reports for the bounce log
 	 */
 	#[DataProvider('bounceClasses')]
-	public function test_the_action_taken_for_each_bounce_class(int $bounceClass, ?string $expectedType, string $expectedResult)
+	public function test_the_action_taken_for_each_bounce_class(int $bounceClass, ?string $expectedType, string $expectedResult): void
 	{
 		$processor = m::mock(Processor::class);
 
@@ -46,6 +46,9 @@ class BounceClassificationTest extends TestCase
 		$this->assertEquals($expectedResult, $result);
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function bounceClasses(): array
 	{
 		return [
@@ -92,7 +95,7 @@ class BounceClassificationTest extends TestCase
 	 * middle of ProcessMessageEventsJob. A default arm now absorbs that instead, so this
 	 * walk no longer detects a NEW classification on its own - see the coverage test below.
 	 */
-	public function test_every_bounce_class_the_package_knows_can_be_processed()
+	public function test_every_bounce_class_the_package_knows_can_be_processed(): void
 	{
 		$processor = m::mock(Processor::class);
 		$processor->allows()->takeBounceAction(m::any(), m::any(), m::any())->andReturns('hard');
@@ -122,7 +125,7 @@ class BounceClassificationTest extends TestCase
 	 * fails at CI, on the bump, naming the decision that has to be made - which is the only place
 	 * the question can be answered, because production's answer has to be "do nothing".
 	 */
-	public function test_every_bounce_classification_is_explicitly_mapped()
+	public function test_every_bounce_classification_is_explicitly_mapped(): void
 	{
 		$this->assertSame(
 			['hard', 'soft', 'block', 'admin', 'informational', 'undetermined'],
@@ -139,9 +142,10 @@ class BounceClassificationTest extends TestCase
 	 * enum case the package owns - so this calls the handler directly rather than pretending to
 	 * have a case that does not exist.
 	 */
-	public function test_an_unmapped_classification_takes_no_action_and_warns()
+	public function test_an_unmapped_classification_takes_no_action_and_warns(): void
 	{
 		$logger = new class extends \Psr\Log\AbstractLogger {
+			/** @var list<array{mixed, mixed, array<mixed>}> */
 			public array $records = [];
 
 			public function log($level, $message, array $context = []): void

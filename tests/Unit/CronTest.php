@@ -19,7 +19,7 @@ class CronTest extends TestCase
 		$this->setOptions(['emailTransport' => ['emailTransport' => 'sparkpost', 'apiKey' => 'foo']]);
 	}
 
-	public function test_fetch_queues_the_job_when_sparkpost_is_configured()
+	public function test_fetch_queues_the_job_when_sparkpost_is_configured(): void
 	{
 		$this->enableSparkPost();
 
@@ -30,7 +30,7 @@ class CronTest extends TestCase
 		});
 	}
 
-	public function test_process_queues_the_job_when_sparkpost_is_configured()
+	public function test_process_queues_the_job_when_sparkpost_is_configured(): void
 	{
 		$this->enableSparkPost();
 
@@ -45,7 +45,7 @@ class CronTest extends TestCase
 	 * EmailTransport::isSparkPostEnabled() is two conditions joined by &&. Each gate gets its own
 	 * test, so neither can be satisfied only because the other short-circuited first.
 	 */
-	public function test_nothing_is_queued_when_another_transport_is_selected()
+	public function test_nothing_is_queued_when_another_transport_is_selected(): void
 	{
 		$this->setOptions(['emailTransport' => ['emailTransport' => 'smtp', 'apiKey' => 'foo']]);
 
@@ -55,7 +55,7 @@ class CronTest extends TestCase
 		$this->assertNoJobsQueued();
 	}
 
-	public function test_nothing_is_queued_when_the_api_key_is_missing()
+	public function test_nothing_is_queued_when_the_api_key_is_missing(): void
 	{
 		$this->setOptions(['emailTransport' => ['emailTransport' => 'sparkpost', 'apiKey' => '']]);
 

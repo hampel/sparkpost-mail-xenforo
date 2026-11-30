@@ -15,7 +15,7 @@ use Tests\TestCase;
  */
 class MessageEventLogTest extends TestCase
 {
-	public function test_the_message_event_line_carries_no_subject_and_no_raw_metadata()
+	public function test_the_message_event_line_carries_no_subject_and_no_raw_metadata(): void
 	{
 		$logger = new StrictLogger();
 		$this->swap('sparkpostmail.log', fn () => $logger);

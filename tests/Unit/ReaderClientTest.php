@@ -32,7 +32,7 @@ class ReaderClientTest extends TestCase
      *
      */
      #[DataProvider('errorStatuses')]
-    public function test_an_http_error_status_is_returned_not_thrown(int $status)
+    public function test_an_http_error_status_is_returned_not_thrown(int $status): void
     {
         $this->reader->response = new Response($status, [], '{"errors":[{"message":"nope"}]}');
 
@@ -42,12 +42,15 @@ class ReaderClientTest extends TestCase
         $this->assertEquals('{"errors":[{"message":"nope"}]}', (string) $response->getBody());
     }
 
+    /**
+     * @return array<int|string, list<mixed>>
+     */
     public static function errorStatuses(): array
     {
         return ['400' => [400], '401' => [401], '404' => [404], '429' => [429], '500' => [500], '503' => [503]];
     }
 
-    public function test_a_successful_response_is_returned()
+    public function test_a_successful_response_is_returned(): void
     {
         $this->reader->response = new Response(200, [], '{"results":[]}');
 
@@ -60,7 +63,7 @@ class ReaderClientTest extends TestCase
      * The other half of the contract: a request that never completed must throw, and the
      * exception must satisfy ClientExceptionInterface, which is what the package catches.
      */
-    public function test_a_request_that_never_completed_throws()
+    public function test_a_request_that_never_completed_throws(): void
     {
         $this->reader->response = null;
         $this->reader->error = 'The URL is not requestable (private IP)';
@@ -80,7 +83,7 @@ class ReaderClientTest extends TestCase
         }
     }
 
-    public function test_a_failure_with_no_error_message_still_throws_usefully()
+    public function test_a_failure_with_no_error_message_still_throws_usefully(): void
     {
         $this->reader->response = null;
         $this->reader->error = null;
@@ -91,7 +94,7 @@ class ReaderClientTest extends TestCase
         $this->client()->sendRequest(new Request('GET', 'https://api.sparkpost.com/api/v1/events/message'));
     }
 
-    public function test_requests_are_untrusted_by_default()
+    public function test_requests_are_untrusted_by_default(): void
     {
         $this->reader->response = new Response(200);
 
@@ -100,7 +103,7 @@ class ReaderClientTest extends TestCase
         $this->assertEquals('requestUntrusted', $this->reader->call['method']);
     }
 
-    public function test_the_trusted_path_is_opt_in()
+    public function test_the_trusted_path_is_opt_in(): void
     {
         $this->reader->response = new Response(200);
 
@@ -109,7 +112,7 @@ class ReaderClientTest extends TestCase
         $this->assertEquals('request', $this->reader->call['method']);
     }
 
-    public function test_method_and_uri_are_passed_through()
+    public function test_method_and_uri_are_passed_through(): void
     {
         $this->reader->response = new Response(200);
 
@@ -119,7 +122,7 @@ class ReaderClientTest extends TestCase
         $this->assertEquals('https://api.sparkpost.com/api/v1/transmissions', $this->reader->call['args']['url']);
     }
 
-    public function test_headers_are_flattened_to_one_string_each()
+    public function test_headers_are_flattened_to_one_string_each(): void
     {
         $this->reader->response = new Response(200);
 
@@ -133,7 +136,7 @@ class ReaderClientTest extends TestCase
         $this->assertEquals('application/json, text/plain', $headers['Accept']);
     }
 
-    public function test_a_request_body_is_forwarded()
+    public function test_a_request_body_is_forwarded(): void
     {
         $this->reader->response = new Response(200);
 
@@ -142,7 +145,7 @@ class ReaderClientTest extends TestCase
         $this->assertEquals('{"a":1}', $this->reader->call['args']['options']['body']);
     }
 
-    public function test_an_empty_body_is_not_forwarded()
+    public function test_an_empty_body_is_not_forwarded(): void
     {
         $this->reader->response = new Response(200);
 
@@ -155,7 +158,7 @@ class ReaderClientTest extends TestCase
      * Reader merges caller options OVER its own defaults, so passing http_errors here would
      * turn error statuses back into exceptions and break the contract above.
      */
-    public function test_http_errors_is_never_overridden()
+    public function test_http_errors_is_never_overridden(): void
     {
         $this->reader->response = new Response(200);
 

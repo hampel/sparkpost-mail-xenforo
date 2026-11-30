@@ -56,7 +56,7 @@ class MailMetadataTest extends TestCase
 		return $user;
 	}
 
-	public function test_the_campaign_id_is_the_mail_template_name()
+	public function test_the_campaign_id_is_the_mail_template_name(): void
 	{
 		$this->setTransport('sparkpost');
 
@@ -73,7 +73,7 @@ class MailMetadataTest extends TestCase
 		);
 	}
 
-	public function test_the_recipient_is_attached_as_searchable_metadata()
+	public function test_the_recipient_is_attached_as_searchable_metadata(): void
 	{
 		$this->setTransport('sparkpost');
 
@@ -85,7 +85,7 @@ class MailMetadataTest extends TestCase
 		$this->assertSame(['username' => 'Member', 'user_id' => 42], $email->getMetadata());
 	}
 
-	public function test_the_transactional_flag_reaches_the_message()
+	public function test_the_transactional_flag_reaches_the_message(): void
 	{
 		$this->setTransport('sparkpost');
 
@@ -100,7 +100,7 @@ class MailMetadataTest extends TestCase
 		);
 	}
 
-	public function test_the_add_on_is_inert_when_another_transport_is_selected()
+	public function test_the_add_on_is_inert_when_another_transport_is_selected(): void
 	{
 		$this->setTransport('smtp');
 
@@ -123,7 +123,7 @@ class MailMetadataTest extends TestCase
 	 * two usually agree - but where they do not, the old guard called a SparkPost method on a
 	 * plain Symfony Email, which is a fatal error in the middle of sending.
 	 */
-	public function test_a_plain_message_is_left_alone_while_sparkpost_is_selected()
+	public function test_a_plain_message_is_left_alone_while_sparkpost_is_selected(): void
 	{
 		$this->setTransport('sparkpost');
 

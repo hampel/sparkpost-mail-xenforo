@@ -35,7 +35,7 @@ class CommandsTest extends TestCase
 	 * down every command in cmd.php rather than only its own. The list is asserted whole, so a
 	 * command added later with no test of its own fails here too.
 	 */
-	public function test_every_command_class_is_one_xenforo_can_load()
+	public function test_every_command_class_is_one_xenforo_can_load(): void
 	{
 		$commands = $this->assertConsoleCommandsLoad('Hampel/SparkPostMail');
 		sort($commands);
@@ -56,7 +56,7 @@ class CommandsTest extends TestCase
 	 * AbstractCommand does not exist on XenForo 2.2, and a helper named run() collides with
 	 * Command::run().
 	 */
-	public function test_no_command_breaks_the_cli_for_every_add_on()
+	public function test_no_command_breaks_the_cli_for_every_add_on(): void
 	{
 		$problems = [];
 
@@ -86,7 +86,7 @@ class CommandsTest extends TestCase
 		$this->assertSame([], $problems);
 	}
 
-	public function test_config_reports_each_setting_with_where_it_came_from()
+	public function test_config_reports_each_setting_with_where_it_came_from(): void
 	{
 		$this->selectSparkPost(false);
 
@@ -106,7 +106,7 @@ class CommandsTest extends TestCase
 	 * The output of this is pasted into tickets, so the key must never be in it. What is useful
 	 * and safe is that it is set and where it points.
 	 */
-	public function test_config_says_a_key_is_set_and_never_prints_it()
+	public function test_config_says_a_key_is_set_and_never_prints_it(): void
 	{
 		$this->selectSparkPost(true, 'made-up-not-a-real-key');
 
@@ -116,7 +116,7 @@ class CommandsTest extends TestCase
 		$this->assertMatchesRegularExpression('/API key \.+ set, to api\.sparkpost\.com/', $output);
 	}
 
-	public function test_config_sends_nothing()
+	public function test_config_sends_nothing(): void
 	{
 		$this->fakesMail();
 
@@ -125,7 +125,7 @@ class CommandsTest extends TestCase
 		$this->assertNoMailSent();
 	}
 
-	public function test_an_inactive_transport_warns_rather_than_failing_or_passing()
+	public function test_an_inactive_transport_warns_rather_than_failing_or_passing(): void
 	{
 		$this->selectSparkPost(false);
 
@@ -135,7 +135,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('[warn] SparkPost not active', $tester->getDisplay());
 	}
 
-	public function test_the_same_run_exits_2_under_strict()
+	public function test_the_same_run_exits_2_under_strict(): void
 	{
 		$this->selectSparkPost(false);
 
@@ -144,7 +144,7 @@ class CommandsTest extends TestCase
 		$this->assertSame(2, $tester->getStatusCode());
 	}
 
-	public function test_unattended_skips_the_live_call_and_sends_nothing()
+	public function test_unattended_skips_the_live_call_and_sends_nothing(): void
 	{
 		$this->selectSparkPost(true);
 		$this->fakesMail();
@@ -161,7 +161,7 @@ class CommandsTest extends TestCase
 	 * the add-on's HTTP goes through XF\Http\Reader on the untrusted path, which the framework can
 	 * fake. Without a check like this the only proof of the [fail] row is a real bad credential.
 	 */
-	public function test_a_rejected_key_fails_the_run()
+	public function test_a_rejected_key_fails_the_run(): void
 	{
 		$this->selectSparkPost(true);
 		$this->fakesErrors();

@@ -18,7 +18,7 @@ use XF\Mvc\Entity\ArrayCollection;
  */
 class ProcessEventsLoopTest extends TestCase
 {
-	public function test_every_event_is_marked_processed_and_saved_within_the_time_limit()
+	public function test_every_event_is_marked_processed_and_saved_within_the_time_limit(): void
 	{
 		// mockDatabase() rebuilds the entity manager, which discards any repository mock
 		// registered before it - mock the database FIRST or expectAnyLogging() silently does
@@ -48,7 +48,7 @@ class ProcessEventsLoopTest extends TestCase
 	 * The default time limit stops the loop after the first event, because the check is >= 0 and
 	 * any elapsed time satisfies it.
 	 */
-	public function test_the_default_time_limit_processes_exactly_one_event()
+	public function test_the_default_time_limit_processes_exactly_one_event(): void
 	{
 		// mockDatabase() rebuilds the entity manager, which discards any repository mock
 		// registered before it - mock the database FIRST or expectAnyLogging() silently does
@@ -76,7 +76,7 @@ class ProcessEventsLoopTest extends TestCase
 	/**
 	 * An empty batch is not an error - the job relies on a zero count to decide it is finished.
 	 */
-	public function test_an_empty_batch_processes_nothing_and_returns_zero()
+	public function test_an_empty_batch_processes_nothing_and_returns_zero(): void
 	{
 		$service = $this->app()->service(MessageEventService::class);
 		$service->setEvents(new ArrayCollection([]));
@@ -117,6 +117,9 @@ class ProcessEventsLoopTest extends TestCase
 		return $events;
 	}
 
+	/**
+	 * @param list<MessageEvent> $events
+	 */
 	protected function assertProcessed(array $events, int $expected): void
 	{
 		$processed = array_filter($events, fn (MessageEvent $e) => $e->processed);

@@ -36,7 +36,7 @@ class TemplateSyntaxTest extends TestCase
 		'}}}' => '{{ closing_triple_curly() }}',
 	];
 
-	public function test_the_failing_construct_from_production_is_escaped()
+	public function test_the_failing_construct_from_production_is_escaped(): void
 	{
 		$this->assertSame(
 			'Hello {{ opening_double_curly() }}contact.name{{ closing_double_curly() }} there',
@@ -44,7 +44,7 @@ class TemplateSyntaxTest extends TestCase
 		);
 	}
 
-	public function test_text_without_doubled_braces_is_untouched()
+	public function test_text_without_doubled_braces_is_untouched(): void
 	{
 		$css = "a { color: red; } .b{} .c}{ x";
 
@@ -52,7 +52,7 @@ class TemplateSyntaxTest extends TestCase
 		$this->assertSame('plain', Transmission::escapeTemplateSyntax('plain'));
 	}
 
-	public function test_triple_braces_use_the_triple_macros()
+	public function test_triple_braces_use_the_triple_macros(): void
 	{
 		$this->assertSame(
 			'{{ opening_triple_curly() }}raw{{ closing_triple_curly() }}',
@@ -61,7 +61,7 @@ class TemplateSyntaxTest extends TestCase
 	}
 
 	#[DataProvider('awkwardInputs')]
-	public function test_escaping_round_trips_and_leaves_no_template_syntax(string $input)
+	public function test_escaping_round_trips_and_leaves_no_template_syntax(string $input): void
 	{
 		$escaped = Transmission::escapeTemplateSyntax($input);
 
@@ -78,6 +78,9 @@ class TemplateSyntaxTest extends TestCase
 		);
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function awkwardInputs(): array
 	{
 		return [
@@ -102,7 +105,7 @@ class TemplateSyntaxTest extends TestCase
 	 * been measured to render as a template. The contact form is why the display names matter:
 	 * a visitor types the name that becomes the From and Reply-To name.
 	 */
-	public function test_every_templated_field_is_escaped()
+	public function test_every_templated_field_is_escaped(): void
 	{
 		$email = (new Email())
 			->from(new Address('board@example.com', 'From {{contact.name}}'))
@@ -127,7 +130,7 @@ class TemplateSyntaxTest extends TestCase
 		$this->assertSame("Header $escaped", $content['headers']['X-Custom']);
 	}
 
-	public function test_a_stream_body_is_escaped_too()
+	public function test_a_stream_body_is_escaped_too(): void
 	{
 		$stream = fopen('php://memory', 'r+');
 		fwrite($stream, 'Stream {{x}}');
@@ -145,7 +148,7 @@ class TemplateSyntaxTest extends TestCase
 	 * Substitution data means someone is using SparkPost templating deliberately. Escaping
 	 * would turn their {{first_name}} into literal text.
 	 */
-	public function test_a_message_with_substitution_data_is_left_alone()
+	public function test_a_message_with_substitution_data_is_left_alone(): void
 	{
 		$email = (new SparkPostEmail())
 			->from('board@example.com')->to('member@example.com')
@@ -159,7 +162,7 @@ class TemplateSyntaxTest extends TestCase
 		$this->assertSame('Hi {{first_name}}', $content['text']);
 	}
 
-	public function test_a_message_without_substitution_data_is_escaped_even_as_a_sparkpost_email()
+	public function test_a_message_without_substitution_data_is_escaped_even_as_a_sparkpost_email(): void
 	{
 		$email = (new SparkPostEmail())->from('board@example.com')->to('member@example.com')->text('{{x}}');
 
@@ -169,7 +172,11 @@ class TemplateSyntaxTest extends TestCase
 		);
 	}
 
-	/** The transmission content, from the converter the add-on's transport is built with. */
+	/**
+	 * The transmission content, from the converter the add-on's transport is built with.
+	 *
+	 * @return array<string, mixed>
+	 */
 	protected function convert(Email $email): array
 	{
 		$envelope = new Envelope(new Address('board@example.com'), [new Address('member@example.com')]);
@@ -177,7 +184,7 @@ class TemplateSyntaxTest extends TestCase
 		return TestModeSinkTest::converterOf($this->transport())->convert($email, $envelope)->toArray()['content'];
 	}
 
-	protected function transport()
+	protected function transport(): \Hampel\SparkPost\Transport\SparkPostTransport
 	{
 		$this->setOptions(['emailTransport' => [
 			'emailTransport' => 'sparkpost',

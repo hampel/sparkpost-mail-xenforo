@@ -15,7 +15,7 @@ use Tests\TestCase;
  */
 class TransportOptionTemplateTest extends TestCase
 {
-	public function test_both_transport_option_modifications_apply()
+	public function test_both_transport_option_modifications_apply(): void
 	{
 		$this->assertTemplateModificationApplied('sparkpostmail_option_email_transport_setup');
 		$this->assertTemplateModificationApplied('sparkpostmail_option_template_advancedEmailTranspo');

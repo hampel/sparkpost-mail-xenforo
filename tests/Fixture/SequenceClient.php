@@ -18,6 +18,9 @@ class SequenceClient implements ClientInterface
     /** @var ResponseInterface[] */
     protected array $responses;
 
+    /**
+     * @param array<string|false> $bodies
+     */
     public function __construct(array $bodies)
     {
         $this->responses = array_map(fn(string $body) => new Response(200, [], $body), $bodies);

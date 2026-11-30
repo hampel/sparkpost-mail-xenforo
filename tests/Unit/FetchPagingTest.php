@@ -34,6 +34,9 @@ class FetchPagingTest extends TestCase
 		$this->swap([$this->app()->container('sparkpostmail.api'), 'http'], $this->client);
 	}
 
+	/**
+	 * @param array<string, mixed> $data
+	 */
 	protected function runJob(array $data = []): \XF\Job\JobResult
 	{
 		$job = $this->app()->job(FetchMessageEventsJob::class, 1, $data);
@@ -41,7 +44,7 @@ class FetchPagingTest extends TestCase
 		return $job->run(10);
 	}
 
-	public function test_the_first_page_stores_its_events_and_resumes_with_a_cursor()
+	public function test_the_first_page_stores_its_events_and_resumes_with_a_cursor(): void
 	{
 		// note the SHORT name: getRepository() normalises the identifier, so a class name here
 		// registers a mock nothing ever looks up
@@ -59,7 +62,7 @@ class FetchPagingTest extends TestCase
 		$this->assertEquals(5, $result->data['events_stored']);
 	}
 
-	public function test_the_cursor_is_followed_and_the_job_completes_on_the_last_page()
+	public function test_the_cursor_is_followed_and_the_job_completes_on_the_last_page(): void
 	{
 		$this->mockRepository('Hampel\SparkPostMail:MessageEvent', function ($mock)
 		{
@@ -81,7 +84,7 @@ class FetchPagingTest extends TestCase
 	 * need stripping by hand. Config::resolve() handles it, and the proof is that the second
 	 * request is a valid absolute url with exactly one /api/v1.
 	 */
-	public function test_the_next_link_is_resolved_without_doubling_the_api_prefix()
+	public function test_the_next_link_is_resolved_without_doubling_the_api_prefix(): void
 	{
 		$this->mockRepository('Hampel\SparkPostMail:MessageEvent', function ($mock)
 		{

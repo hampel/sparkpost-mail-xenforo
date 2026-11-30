@@ -9,10 +9,10 @@ use XF\Http\Reader;
  */
 class SpyReader extends Reader
 {
-    /** @var array{method: string, args: array}|null */
+    /** @var array{method: string, args: array<string, mixed>}|null */
     public ?array $call = null;
 
-    public $response = null;
+    public mixed $response = null;
 
     public ?string $error = null;
 
@@ -31,7 +31,11 @@ class SpyReader extends Reader
         return $this->record('requestUntrusted', $method, $url, $limits, $saveTo, $options, $error);
     }
 
-    protected function record($readerMethod, $method, $url, array $limits, $saveTo, array $options, &$error)
+    /**
+     * @param array<mixed> $limits
+     * @param array<mixed> $options
+     */
+    protected function record(string $readerMethod, mixed $method, mixed $url, array $limits, mixed $saveTo, array $options, mixed &$error): mixed
     {
         $this->call = [
             'method' => $readerMethod,

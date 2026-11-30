@@ -30,7 +30,7 @@ class TestModeSinkTest extends TestCase
 	}
 
 	/** The dispatcher is private on Symfony's AbstractTransport, so reach it by reflection. */
-	protected function dispatcherFor(bool $testMode)
+	protected function dispatcherFor(bool $testMode): mixed
 	{
 		$this->setTestMode($testMode);
 
@@ -54,19 +54,19 @@ class TestModeSinkTest extends TestCase
 		);
 	}
 
-	public function test_no_envelope_rewriting_when_test_mode_is_off()
+	public function test_no_envelope_rewriting_when_test_mode_is_off(): void
 	{
 		$this->assertNotContains(SinkEnvelopeListener::class, $this->listenersFor(false));
 	}
 
-	public function test_test_mode_installs_the_sink_listener()
+	public function test_test_mode_installs_the_sink_listener(): void
 	{
 		$this->assertContains(SinkEnvelopeListener::class, $this->listenersFor(true));
 	}
 
 	/** Template syntax is escaped whatever the mode - it is about content, not delivery. */
 	#[DataProvider('modes')]
-	public function test_template_syntax_is_escaped_in_both_modes(bool $testMode)
+	public function test_template_syntax_is_escaped_in_both_modes(bool $testMode): void
 	{
 		$this->setTestMode($testMode);
 		$transport = (new SparkPost($this->app()->container(), $this->app()))->transport();
@@ -86,12 +86,15 @@ class TestModeSinkTest extends TestCase
 		return (new \ReflectionProperty(SparkPostTransport::class, 'converter'))->getValue($transport);
 	}
 
+	/**
+	 * @return array<string, list<mixed>>
+	 */
 	public static function modes(): array
 	{
 		return ['test mode off' => [false], 'test mode on' => [true]];
 	}
 
-	public function test_the_sink_suffix_goes_on_the_envelope_not_the_headers()
+	public function test_the_sink_suffix_goes_on_the_envelope_not_the_headers(): void
 	{
 		$dispatcher = $this->dispatcherFor(true);
 

@@ -50,7 +50,7 @@ class EventLogLevelsTest extends TestCase
 		return $levels;
 	}
 
-	public function test_the_fetch_job_logs_each_event_at_debug_and_its_counts_at_info()
+	public function test_the_fetch_job_logs_each_event_at_debug_and_its_counts_at_info(): void
 	{
 		$body = json_encode([
 			'results' => [
@@ -94,7 +94,7 @@ class EventLogLevelsTest extends TestCase
 		$this->assertSame('2222', $ignored[0][2]['event_id']);
 	}
 
-	public function test_an_event_for_no_member_is_traced_at_debug()
+	public function test_an_event_for_no_member_is_traced_at_debug(): void
 	{
 		$this->mockRepository('Hampel\SparkPostMail:MessageEvent', function ($mock)
 		{
@@ -113,7 +113,7 @@ class EventLogLevelsTest extends TestCase
 	 * A spam complaint stops a member's mail, which is worth a line at info - with the member's
 	 * id and not their username.
 	 */
-	public function test_an_action_against_a_member_stays_at_info_identified_by_user_id()
+	public function test_an_action_against_a_member_stays_at_info_identified_by_user_id(): void
 	{
 		$this->mockRepository('Hampel\SparkPostMail:MessageEvent', function ($mock)
 		{
