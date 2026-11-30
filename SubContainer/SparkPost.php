@@ -50,7 +50,9 @@ class SparkPost extends AbstractSubContainer
 
 		$container['sparkpost'] = function($c)
 		{
-			$apiKey = EmailTransport::getApiKey();
+			// a clear failure rather than the TypeError the package's Config would raise on null
+			$apiKey = EmailTransport::getApiKey()
+				?? throw new \LogicException('SparkPost is not the selected transport, so there is no API key');
 			$customApi = $this->app->config('sparkPostApi');
 
 			$config = $customApi ? new Config($apiKey, $customApi) : Config::forRegion($apiKey);

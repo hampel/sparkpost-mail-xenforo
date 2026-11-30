@@ -22,17 +22,21 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 		$start = microtime(true);
 		$repository = $this->repository();
 
+		// set by AbstractLoggingJob's constructor, so only a subclass that skips it can miss it
+		$api = $this->api
+			?? throw new \LogicException('FetchMessageEventsJob has no SparkPost sub-container');
+
 		try
 		{
 			// save the start time for this query so we know what to use for the "from" time next time we run
 			$this->data['query_start'] = $this->data['query_start'] ?? \XF::$time;
 
-			$messageEvents = $this->api->sparkpost()->messageEvents();
+			$messageEvents = $api->sparkpost()->messageEvents();
 			$firstCall = empty($this->data['cursor']);
 
 			// the cursor is an opaque string and the only thing the job has to carry between runs
 			$page = $firstCall
-				? $messageEvents->search($this->api->buildEventQuery())
+				? $messageEvents->search($api->buildEventQuery())
 				: $messageEvents->next(EventCursor::fromString($this->data['cursor']));
 
 			if ($firstCall && $page->totalCount !== null)

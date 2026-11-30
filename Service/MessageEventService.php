@@ -173,6 +173,11 @@ class MessageEventService extends AbstractService
         $processor = $this->app->get('bounce')->processor();
 
         $user = $event->user;
+        if (!$user)
+        {
+            // processEvent() routes only members here; a direct call with none takes no action
+            return '';
+        }
         $user_id = $user->user_id;
         $bounceDate = $event->date;
         $bounceClass = $event->bounceClass;
@@ -254,6 +259,11 @@ class MessageEventService extends AbstractService
     public function processUnsubscribe(ParsedMessage $event)
     {
         $user = $event->user;
+        if (!$user)
+        {
+            // processEvent() routes only members here; a direct call with none takes no action
+            return '';
+        }
         $user_id = $user->user_id;
         $bounceDate = $event->date;
         $bounceClass = $event->bounceClass;
@@ -363,6 +373,11 @@ class MessageEventService extends AbstractService
     public function processSpamComplaint(ParsedMessage $event)
     {
         $user = $event->user;
+        if (!$user)
+        {
+            // processEvent() routes only members here; a direct call with none takes no action
+            return '';
+        }
         $user_id = $user->user_id;
         $campaign = $event->campaign;
         $transactional = $event->transactional;
