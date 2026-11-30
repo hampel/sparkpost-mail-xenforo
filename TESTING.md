@@ -93,6 +93,7 @@ commands; and the `xf_sparkpost_mail_message_event` table created by `Setup.php`
 ```bash
 composer install                  # first time; vendor/ is gitignored
 vendor/bin/phpunit                # the unit suite
+composer analyse                  # PHPStan at max; checks the forum's generated stubs first
 php cmd.php xf-dev:class-lint     # whole install, not add-on scoped - check the path on a failure
 php cmd.php sparkpost:config      # settings and sources; prints no credential
 php cmd.php sparkpost:validate    # the forum's own answer to "can this work"
@@ -147,8 +148,8 @@ Also settled without a human, by script:
 - Every option key referenced in code or templates exists in `_output/options/`. Expect false
   positives from the legacy option ids `Setup::upgrade()` reads directly for the pre-2.0
   migration, and from the admin navigation section id.
-- The release zip contains no `CLAUDE*`, `TESTING.md`, `phpunit.xml`, `tests/` or dev
-  dependencies, and *does* contain `vendor/`. Build it and unzip; do not read the exec lines and
+- The release zip contains no `CLAUDE*`, `TESTING.md`, `phpunit.xml`, `phpstan.neon`, `tests/`
+  or dev dependencies, and *does* contain `vendor/`. Build it and unzip; do not read the exec lines and
   assume.
 
 ### The upgrade path, in a disposable sandbox

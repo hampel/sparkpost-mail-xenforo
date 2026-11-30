@@ -40,7 +40,23 @@ Symfony verbosity, so `info` output only appears at `-v` and `debug` at `-vvv`.
 composer install          # first time; vendor/ is gitignored
 vendor/bin/phpunit        # whole suite
 vendor/bin/phpunit --filter MessageEventWindowTest
+composer analyse          # PHPStan at max, through hampel/xenforo-phpstan
 ```
+
+**PHPStan runs at `max` with no baseline, and every ignore in `phpstan.neon` is scoped and says
+why.** Reached on 2026-11-30. `composer analyse` runs `xenforo-phpstan generate --check` first, so
+it fails loudly when the forum's shared stubs are stale; regenerating them is the forum's business,
+not this add-on's. The configuration reads `_output/option_hint.php`, which XenForo writes only in
+development mode, so it runs on a development install and nowhere else.
+
+**Types in the add-on's own classes are docblocks, not native declarations, and that is
+deliberate.** The service, the repository, the jobs and the class extensions are meant to be
+extended - `stopAllNonTransactional()` says so - and a native return or property type added here is
+a fatal declaration error in any subclass that does not repeat it. `log()` stays untyped for the
+psr/log reason under *The mail transport must never resolve the logger*. Tests, which nothing
+extends, use native types freely. Values that arrive untyped - container entries, core's options,
+decoded SparkPost payloads - are narrowed where they enter: `EmailBounce\Payload` reads every
+payload field, and the container lookups carry the inline `@var` XenForo itself uses.
 
 **The 3.x suite is gone.** It was written against the `sparkpost/sparkpost` implementation and
 every one of its tests referenced classes the 4.0 rewrite deleted, so it was removed rather than
