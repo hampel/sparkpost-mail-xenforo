@@ -56,6 +56,41 @@ abstract class TestCase extends BaseTestCase
 		return $job;
 	}
 
+	/**
+	 * A value nested in decoded JSON or a recorded array, failing the test by name at the first
+	 * level that is not an array or lacks the key.
+	 */
+	protected function dig(mixed $value, string|int ...$path): mixed
+	{
+		foreach ($path AS $key)
+		{
+			$this->assertIsArray($value, "expected an array holding '{$key}'");
+			$this->assertArrayHasKey($key, $value);
+			$value = $value[$key];
+		}
+
+		return $value;
+	}
+
+	protected function digString(mixed $value, string|int ...$path): string
+	{
+		$found = $this->dig($value, ...$path);
+		$this->assertIsString($found, 'expected a string at ' . implode('.', $path));
+
+		return $found;
+	}
+
+	/**
+	 * @return array<mixed>
+	 */
+	protected function digArray(mixed $value, string|int ...$path): array
+	{
+		$found = $this->dig($value, ...$path);
+		$this->assertIsArray($found, 'expected an array at ' . implode('.', $path));
+
+		return $found;
+	}
+
 	protected static function json(mixed $value): string
 	{
 		return json_encode($value, JSON_THROW_ON_ERROR);

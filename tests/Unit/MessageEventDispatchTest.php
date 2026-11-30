@@ -75,7 +75,7 @@ class MessageEventDispatchTest extends TestCase
 		$this->assertSame($member ? 1 : null, $warnings[0][2]['user_id']);
 		$this->assertSame('activity_summary', $warnings[0][2]['campaign']);
 		$this->assertSame('7208279462158093431', $warnings[0][2]['transmission_id']);
-		$this->assertStringContainsString("substitution value 'contact'", $warnings[0][2]['reason']);
+		$this->assertStringContainsString("substitution value 'contact'", $this->digString($warnings, 0, 2, 'reason'));
 		$this->assertNotContains('probe@example.com', $warnings[0][2], 'log the user_id, not the address');
 	}
 
@@ -241,6 +241,7 @@ class MessageEventDispatchTest extends TestCase
 	protected function complaintPayload(): array
 	{
 		$samples = json_decode($this->getMockData('message-event-samples.json'), true);
+		$this->assertIsArray($samples);
 
 		foreach (new \RecursiveIteratorIterator(new \RecursiveArrayIterator($samples), \RecursiveIteratorIterator::SELF_FIRST) AS $value)
 		{

@@ -12,7 +12,7 @@ class SpyReader extends Reader
     /** @var array{method: string, args: array<string, mixed>}|null */
     public ?array $call = null;
 
-    public mixed $response = null;
+    public ?\Psr\Http\Message\ResponseInterface $response = null;
 
     public ?string $error = null;
 
@@ -34,8 +34,9 @@ class SpyReader extends Reader
     /**
      * @param array<mixed> $limits
      * @param array<mixed> $options
+     * @param-out string|null $error
      */
-    protected function record(string $readerMethod, mixed $method, mixed $url, array $limits, mixed $saveTo, array $options, mixed &$error): mixed
+    protected function record(string $readerMethod, mixed $method, mixed $url, array $limits, mixed $saveTo, array $options, mixed &$error = null): ?\Psr\Http\Message\ResponseInterface
     {
         $this->call = [
             'method' => $readerMethod,

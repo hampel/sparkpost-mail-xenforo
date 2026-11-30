@@ -23,6 +23,9 @@ class ValidateDeclarationTest extends TestCase
 	/**
 	 * @return array<string, array<string, mixed>>
 	 */
+	/**
+	 * @return array<string, mixed>
+	 */
 	protected function validators(): array
 	{
 		$validators = [];
@@ -36,7 +39,15 @@ class ValidateDeclarationTest extends TestCase
 	 */
 	protected function declared(): array
 	{
-		return $this->validators()['Hampel/SparkPostMail']['checks'];
+		$checks = [];
+
+		foreach ($this->digArray($this->validators(), 'Hampel/SparkPostMail', 'checks') AS $id => $check)
+		{
+			$this->assertIsArray($check);
+			$checks[(string) $id] = $check;
+		}
+
+		return $checks;
 	}
 
 	/**
@@ -57,7 +68,7 @@ class ValidateDeclarationTest extends TestCase
 		$validators = $this->validators();
 
 		$this->assertSame(['Hampel/SparkPostMail'], array_keys($validators));
-		$this->assertSame(HealthCheck::class, $validators['Hampel/SparkPostMail']['class']);
+		$this->assertSame(HealthCheck::class, $this->dig($validators, 'Hampel/SparkPostMail', 'class'));
 	}
 
 	public function test_every_check_is_declared_and_every_declaration_is_a_check(): void
@@ -127,6 +138,7 @@ class ValidateDeclarationTest extends TestCase
 				}
 
 				$method = $check['method'];
+				$this->assertIsString($method);
 				$rows = $checks->$method();
 
 				$this->assertNotEmpty($rows, "$method() returned no rows");

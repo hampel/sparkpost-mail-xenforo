@@ -121,13 +121,13 @@ class TemplateSyntaxTest extends TestCase
 
 		$escaped = '{{ opening_double_curly() }}contact.name{{ closing_double_curly() }}';
 
-		$this->assertSame("From $escaped", $content['from']['name']);
+		$this->assertSame("From $escaped", $this->digString($content, 'from', 'name'));
 		$this->assertSame("Re: $escaped", $content['subject']);
 		$this->assertSame("Text $escaped", $content['text']);
 		$this->assertSame("<p>Html $escaped</p>", $content['html']);
-		$this->assertStringContainsString("Reply $escaped", $content['reply_to']);
-		$this->assertStringContainsString("Cc $escaped", $content['headers']['CC']);
-		$this->assertSame("Header $escaped", $content['headers']['X-Custom']);
+		$this->assertStringContainsString("Reply $escaped", $this->digString($content, 'reply_to'));
+		$this->assertStringContainsString("Cc $escaped", $this->digString($content, 'headers', 'CC'));
+		$this->assertSame("Header $escaped", $this->digString($content, 'headers', 'X-Custom'));
 	}
 
 	public function test_a_stream_body_is_escaped_too(): void
@@ -182,7 +182,15 @@ class TemplateSyntaxTest extends TestCase
 	{
 		$envelope = new Envelope(new Address('board@example.com'), [new Address('member@example.com')]);
 
-		return TestModeSinkTest::converterOf($this->transport())->convert($email, $envelope)->toArray()['content'];
+		$payload = TestModeSinkTest::converterOf($this->transport())->convert($email, $envelope)->toArray();
+
+		$content = [];
+		foreach ($this->digArray($payload, 'content') AS $key => $value)
+		{
+			$content[(string) $key] = $value;
+		}
+
+		return $content;
 	}
 
 	protected function transport(): \Hampel\SparkPost\Transport\SparkPostTransport

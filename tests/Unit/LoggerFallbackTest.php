@@ -187,7 +187,10 @@ class LoggerFallbackTest extends TestCase
 	{
 		$this->withoutMonolog();
 
-		$this->assertInstanceOf(SparkPost::class, $this->app()->container('sparkpostmail.api')->sparkpost());
+		$api = $this->app()->container('sparkpostmail.api');
+		$this->assertInstanceOf(\Hampel\SparkPostMail\SubContainer\SparkPost::class, $api);
+
+		$this->assertInstanceOf(SparkPost::class, $api->sparkpost());
 	}
 
 	/**

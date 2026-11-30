@@ -22,7 +22,9 @@ class MessageEventWindowTest extends TestCase
 		$this->setOptions(['sparkpostmailMessageEventsBatchSize' => 500]);
 		$this->fakesSimpleCache();
 
-		$this->sp = $this->app()->container('sparkpostmail.api');
+		$sp = $this->app()->container('sparkpostmail.api');
+		$this->assertInstanceOf(\Hampel\SparkPostMail\SubContainer\SparkPost::class, $sp);
+		$this->sp = $sp;
 	}
 
 	/**
@@ -91,9 +93,9 @@ class MessageEventWindowTest extends TestCase
 	{
 		$expected = implode(',', array_map(fn($t) => $t->value, $this->sp->getMessageEventTypes()));
 
-		$this->assertEquals($expected, $this->queryFrom(null)['events']);
-		$this->assertStringContainsString('bounce', $this->queryFrom(null)['events']);
-		$this->assertStringNotContainsString('delivery', $this->queryFrom(null)['events']);
+		$this->assertEquals($expected, $this->digString($this->queryFrom(null), 'events'));
+		$this->assertStringContainsString('bounce', $this->digString($this->queryFrom(null), 'events'));
+		$this->assertStringNotContainsString('delivery', $this->digString($this->queryFrom(null), 'events'));
 	}
 
 	/**
@@ -102,7 +104,7 @@ class MessageEventWindowTest extends TestCase
 	 */
 	public function test_generation_failures_are_fetched(): void
 	{
-		$events = explode(',', $this->queryFrom(null)['events']);
+		$events = explode(',', $this->digString($this->queryFrom(null), 'events'));
 
 		$this->assertContains('generation_failure', $events);
 	}

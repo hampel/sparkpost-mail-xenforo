@@ -50,7 +50,7 @@ class SecretsDeclarationTest extends TestCase
 				continue;
 			}
 
-			$members = json_decode($this->readFile($file), true)['sub_options'] ?? [];
+			$members = $this->subOptions($file);
 
 			if (isset($parts[1]) && !in_array($parts[1], $members, true)
 				&& !in_array('*', $members, true))
@@ -92,7 +92,7 @@ class SecretsDeclarationTest extends TestCase
 
 			$file = $this->addOnRoot() . "/_output/options/{$optionId}.json";
 
-			foreach (json_decode($this->readFile($file), true)['sub_options'] ?? [] AS $member)
+			foreach ($this->subOptions($file) AS $member)
 			{
 				$path = "{$optionId}.{$member}";
 
@@ -146,11 +146,43 @@ class SecretsDeclarationTest extends TestCase
 	}
 
 	/**
-	 * @return array<string, mixed>
+	 * @return array{options: list<string>, config: array<string, mixed>}
 	 */
 	private function declared(): array
 	{
-		return $this->declarations()['Hampel/SparkPostMail'] + ['options' => [], 'config' => []];
+		$declared = $this->declarations()['Hampel/SparkPostMail'] + ['options' => [], 'config' => []];
+
+		$options = $declared['options'];
+		$config = $declared['config'];
+		$this->assertIsArray($options);
+		$this->assertIsArray($config);
+
+		$paths = array_values(array_filter($options, 'is_string'));
+		$this->assertCount(count($options), $paths, 'every declared option path is a string');
+
+		$keyed = [];
+		foreach ($config AS $key => $value)
+		{
+			$keyed[(string) $key] = $value;
+		}
+
+		return ['options' => $paths, 'config' => $keyed];
+	}
+
+	/**
+	 * The members an option file declares, as the exported JSON lists them.
+	 *
+	 * @return list<string>
+	 */
+	private function subOptions(string $file): array
+	{
+		$option = json_decode($this->readFile($file), true);
+		$this->assertIsArray($option, "{$file} is not a JSON object");
+
+		$members = $option['sub_options'] ?? [];
+		$this->assertIsArray($members);
+
+		return array_values(array_filter($members, 'is_string'));
 	}
 
 	/**

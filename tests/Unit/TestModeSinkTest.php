@@ -30,7 +30,7 @@ class TestModeSinkTest extends TestCase
 	}
 
 	/** The dispatcher is private on Symfony's AbstractTransport, so reach it by reflection. */
-	protected function dispatcherFor(bool $testMode): mixed
+	protected function dispatcherFor(bool $testMode): \Symfony\Component\EventDispatcher\EventDispatcherInterface
 	{
 		$this->setTestMode($testMode);
 
@@ -42,7 +42,10 @@ class TestModeSinkTest extends TestCase
 			->getProperty('dispatcher');
 		$property->setAccessible(true);
 
-		return $property->getValue($transport);
+		$dispatcher = $property->getValue($transport);
+		$this->assertInstanceOf(\Symfony\Component\EventDispatcher\EventDispatcherInterface::class, $dispatcher);
+
+		return $dispatcher;
 	}
 
 	/** @return string[] the classes subscribed to MessageEvent */
@@ -76,14 +79,21 @@ class TestModeSinkTest extends TestCase
 
 		$this->assertSame(
 			'{{ opening_double_curly() }}x{{ closing_double_curly() }}',
-			self::converterOf($transport)->convert($email, $envelope)->toArray()['content']['subject']
+			$this->digString(self::converterOf($transport)->convert($email, $envelope)->toArray(), 'content', 'subject')
 		);
 	}
 
 	/** The converter is private on the transport, so reach it by reflection. */
 	public static function converterOf(SparkPostTransport $transport): EmailConverter
 	{
-		return (new \ReflectionProperty(SparkPostTransport::class, 'converter'))->getValue($transport);
+		$converter = (new \ReflectionProperty(SparkPostTransport::class, 'converter'))->getValue($transport);
+
+		if (!$converter instanceof EmailConverter)
+		{
+			throw new \LogicException('the transport no longer holds an EmailConverter in $converter');
+		}
+
+		return $converter;
 	}
 
 	/**
