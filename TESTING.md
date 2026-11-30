@@ -5,7 +5,7 @@ What this add-on touches, what breaks quietly, and who has to check it.
 
 ## Surfaces
 
-**Code event listeners** — three entry points, plus one declaration that is not one.
+**Code event listeners** — three entry points, plus two declarations that are not.
 
 | Event | Callback | Why |
 |---|---|---|
@@ -33,7 +33,7 @@ What this add-on touches, what breaks quietly, and who has to check it.
 
 **Other artifacts**: one option (`sparkpostmailMessageEventsBatchSize`) and its group; an admin
 navigation entry under Checks & Tests; three cron entries (fetch, process, prune); one code event
-(`sparkpostmail_non_transactional_stop_map`); four admin/email templates; four `sparkpost:*` CLI
+(`sparkpostmail_non_transactional_stop_map`); four admin/email templates; six `sparkpost:*` CLI
 commands; and the `xf_sparkpost_mail_message_event` table created by `Setup.php`.
 
 ## Fragile points
@@ -107,7 +107,7 @@ The suite is a starter set, not full coverage — see `CLAUDE.md` for what it co
 still missing. When adding to it, mutation-check each assertion: break the behaviour the test
 names and confirm that test fails.
 
-Four things the suite settles that used to need a person or a sandbox:
+What the suite settles that used to need a person or a sandbox:
 
 - **Both template modifications still apply.** `TransportOptionTemplateTest` reads the apply
   count, so a `find` that stops matching after a XenForo upgrade fails here instead of removing
@@ -116,9 +116,12 @@ Four things the suite settles that used to need a person or a sandbox:
 - **The campaign id and user metadata reach the message.** `MailMetadataTest` — the values the
   unsubscribe routing depends on, and the assertion that the add-on is wholly inert when another
   transport is selected.
-- **Every `sparkpost:*` command loads.** `ConsoleCommandTest`. The runner walks `Cli/Command` and
-  loads every file, so a command that cannot be constructed breaks `cmd.php` for every add-on on
-  the forum, not just this one.
+- **Every `sparkpost:*` command loads.** `tests/Feature/CommandsTest.php`, which asserts the whole
+  list. The runner walks `Cli/Command` and loads every file, so a command that cannot be constructed
+  breaks `cmd.php` for every add-on on the forum, not just this one.
+- **Which mail is transactional.** `TransactionalMarkingTest` drives XenForo's own mailer, welcome
+  service and mass-email job and reads the flag off the sent message: transactional by default,
+  non-transactional for the welcome and mass emails. Each case fails with its opt-out removed.
 - **Both halves of the Monolog soft dependency.** `LoggerFallbackTest` covers the add-on present
   and absent; the present half uses a fake container key rather than loading that add-on, which
   would collide with its vendored PHPUnit.
@@ -133,6 +136,13 @@ Four things the suite settles that used to need a person or a sandbox:
   asserts the exit contract in each combination, that `config` prints no credential and sends
   nothing, and that a key SparkPost rejects fails the run — reached offline by faking the
   untrusted HTTP path, so the `[fail]` row needs no real bad credential to prove.
+
+**The suite also runs inside a sandbox** — `xenforo-addon-sandbox` mode 1, the working copy
+mounted read-only — and that is worth doing, not just repeating the host run. The sandbox image is
+Alpine, so its PHP is built against musl rather than glibc: on 2026-11-30 a test using
+`GLOB_BRACE` passed on the host and errored there, because musl does not define it. Compare the
+test and skip counts with the host run; they should match. Mode 1 installs from `_data/`, so run
+`xf-addon:export` first if `_output/` has changed since the last build.
 
 The modifications are also checkable against a XenForo release that is not installed, which is
 how the declared floor gets covered rather than just the version in front of you: every product
@@ -173,12 +183,13 @@ developed — so the install you have been testing in all along is the one that 
 **A throwaway XenForo in Docker avoids the problem entirely** — `xenforo-addon-sandbox` mode 3.
 The add-on arrives only as zips, so the install has no `_output/` and takes the real path
 regardless of how development mode is configured. Install the last published release from
-`~/releases/xenforo/Hampel-SparkPostMail/`, then upgrade from the zip just built. Under six
+the archive of earlier release zips, then upgrade from the zip just built. Under six
 minutes end to end.
 
 ```bash
-xf-cli xf:addon-install /releases/Hampel-SparkPostMail/Hampel-SparkPostMail-4.0.1.zip
-xf-cli xf:addon-upgrade /var/www/html/_testzips/Hampel-SparkPostMail-5.0.0.zip
+# <published>: the version on the resource page; <new>: the zip just built
+xf-cli xf:addon-install /releases/Hampel-SparkPostMail/Hampel-SparkPostMail-<published>.zip
+xf-cli xf:addon-upgrade /var/www/html/_testzips/Hampel-SparkPostMail-<new>.zip
 ```
 
 What to check, and in this order:
