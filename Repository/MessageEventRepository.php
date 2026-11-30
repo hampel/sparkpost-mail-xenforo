@@ -34,6 +34,9 @@ class MessageEventRepository extends Repository
 		}
 	}
 
+	/**
+	 * @return ArrayCollection<MessageEvent>
+	 */
 	public function getUnprocessedMessageEvents(int $limit = 100) : ArrayCollection
 	{
 		return $this->finder(MessageEventFinder::class)->unprocessed($limit)->fetch();

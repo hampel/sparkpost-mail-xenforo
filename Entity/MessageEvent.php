@@ -3,6 +3,15 @@
 use XF\Mvc\Entity\Entity;
 use XF\Mvc\Entity\Structure;
 
+/**
+ * COLUMNS
+ * @property string $event_id
+ * @property string $type
+ * @property string $recipient
+ * @property bool $processed
+ * @property int $timestamp
+ * @property array|null $payload
+ */
 class MessageEvent extends Entity
 {
 	public static function getStructure(Structure $structure)

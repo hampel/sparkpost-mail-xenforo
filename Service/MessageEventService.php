@@ -15,6 +15,7 @@ class MessageEventService extends AbstractService
 {
     use LogTrait;
 
+    /** @var ArrayCollection<MessageEvent> */
     protected ArrayCollection $events;
 
     protected $timeLimit = 0;
@@ -26,6 +27,9 @@ class MessageEventService extends AbstractService
         $this->setContext(['service' => MessageEventService::class]);
     }
 
+    /**
+     * @param ArrayCollection<MessageEvent> $events
+     */
     public function setEvents(ArrayCollection $events)
     {
         $this->events = $events;
