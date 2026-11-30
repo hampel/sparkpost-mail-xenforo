@@ -84,7 +84,12 @@ class Validate extends Command
 	 */
 	protected function rows(string $label, callable $check): void
 	{
-		foreach ((array) $this->probe($label, $check) AS [$outcome, $rowLabel, $detail])
+		// every caller passes a HealthCheck method, whose rows ValidateDeclarationTest holds to
+		// this shape; probe() answers null when the check threw, having already printed that
+		/** @var list<array{string, string, string}>|null $rows */
+		$rows = $this->probe($label, $check);
+
+		foreach ($rows ?? [] AS [$outcome, $rowLabel, $detail])
 		{
 			match ($outcome)
 			{

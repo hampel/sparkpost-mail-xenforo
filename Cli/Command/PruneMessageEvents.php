@@ -26,6 +26,7 @@ class PruneMessageEvents extends AbstractLoggingCommand
 	protected function execute(InputInterface $input, OutputInterface $output)
 	{
         $days = $input->getOption('days');
+        $days = is_numeric($days) ? (int) $days : 0;
 
         $repo = \XF::repository(MessageEventRepository::class);
 

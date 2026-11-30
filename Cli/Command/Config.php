@@ -45,9 +45,10 @@ class Config extends Command
 		$app = \XF::app();
 		$transport = EmailTransport::get();
 		$selected = $transport['emailTransport'] ?? null;
+		$selected = is_string($selected) && $selected !== '' ? $selected : null;
 
 		$this->heading('Mail transport');
-		$this->detail('Selected transport', $selected ?: 'not set');
+		$this->detail('Selected transport', $selected ?? 'not set');
 		$this->detail('SparkPost active', EmailTransport::isSparkPostEnabled() ? 'yes' : 'no');
 
 		// Never the key itself: this output is pasted into tickets. Where it points is the useful
@@ -65,6 +66,7 @@ class Config extends Command
 
 		$this->heading('config.php');
 		$custom = $app->config('sparkPostApi');
+		$custom = is_string($custom) && $custom !== '' ? $custom : null;
 		$this->detail(
 			'sparkPostApi',
 			$custom ? "set, to {$this->hostOf($custom)} (config.php)" : 'not set'
@@ -98,6 +100,7 @@ class Config extends Command
 		// The region decides the host, so saying where the key points is also saying which
 		// SparkPost account family it belongs to.
 		$custom = \XF::app()->config('sparkPostApi');
+		$custom = is_string($custom) && $custom !== '' ? $custom : null;
 
 		return 'set, to ' . ($custom ? $this->hostOf($custom) : 'api.sparkpost.com') . ' (options)';
 	}

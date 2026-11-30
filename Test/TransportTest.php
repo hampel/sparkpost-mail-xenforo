@@ -30,7 +30,8 @@ class TransportTest extends AbstractTest
 			return false;
 		}
 
-		$email = $this->data['email'];
+		$email = $this->data['email'] ?? '';
+		$email = is_string($email) ? $email : '';
 		$transactional = $this->getCheckbox('transactional');
 
 		$validator = $this->app->validator('Email');
