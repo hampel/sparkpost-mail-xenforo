@@ -6,7 +6,9 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
-    level: 9
+    # The highest level PHPStan has, reached 2026-11-30 on hampel/xenforo-phpstan 0.11.13, with no
+    # baseline and the ignores below, each scoped to the file or directory it covers.
+    level: max
 
     # The add-on's own result cache; without it every add-on on the machine shares one.
     tmpDir: .phpstan.cache
@@ -42,6 +44,12 @@ parameters:
             identifier: method.notFound
             message: '#^Call to an undefined method Mockery\\(Expects)?HigherOrderMessage::#'
             path: tests/*
+        # The same expectations one call further along the chain: what the higher-order call
+        # returns is untyped, so its andReturns(), once(), times() and never() are calls on mixed.
+        -
+            identifier: method.nonObject
+            message: '#^Cannot call method (andReturns|once|times|never)\(\) on mixed\.$#'
+            path: tests/*
         # Core's own option, which this add-on's option hint does not declare. It is read in one
         # place, the helper every other read goes through.
         -
@@ -75,3 +83,9 @@ parameters:
             identifier: offsetAccess.nonOffsetAccessible
             path: Setup.php
             count: 8
+        # And the migration's json_decode() of the stored option, which the adapter returns untyped.
+        -
+            identifier: argument.type
+            message: '#json_decode expects string, mixed given#'
+            path: Setup.php
+            count: 1
