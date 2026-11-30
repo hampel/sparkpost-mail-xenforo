@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3a98855b851ccc63f2d5aa3d8f929069",
+    "content-hash": "08547b09a22d8b775f55c4fd643a908b",
     "packages": [
         {
             "name": "doctrine/deprecations",
@@ -1873,16 +1873,16 @@
         },
         {
             "name": "hampel/xenforo-phpstan",
-            "version": "0.11.13",
+            "version": "1.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-phpstan.git",
-                "reference": "898cef6ef8462008efaf068d923e1492d2397af7"
+                "reference": "957e0a43a33f8c05ee59ab980d18f554394f8a62"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-phpstan/zipball/898cef6ef8462008efaf068d923e1492d2397af7",
-                "reference": "898cef6ef8462008efaf068d923e1492d2397af7",
+                "url": "https://api.github.com/repos/hampel/xenforo-phpstan/zipball/957e0a43a33f8c05ee59ab980d18f554394f8a62",
+                "reference": "957e0a43a33f8c05ee59ab980d18f554394f8a62",
                 "shasum": ""
             },
             "require": {
@@ -1933,33 +1933,33 @@
                 "issues": "https://github.com/hampel/xenforo-phpstan/issues",
                 "source": "https://github.com/hampel/xenforo-phpstan"
             },
-            "time": "2026-11-29T23:48:31+00:00",
-            "published-time": "2026-11-29T23:50:46+00:00"
+            "time": "2026-11-30T06:17:27+00:00",
+            "published-time": "2026-11-30T06:19:11+00:00"
         },
         {
             "name": "hampel/xenforo-test-framework",
-            "version": "5.43.0",
+            "version": "5.45.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-test-framework.git",
-                "reference": "33b5f36203282045626a07ef2741c65fe1c52b63"
+                "reference": "91922aaecdb920c1de3591747f4428b996d5a38e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/33b5f36203282045626a07ef2741c65fe1c52b63",
-                "reference": "33b5f36203282045626a07ef2741c65fe1c52b63",
+                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/91922aaecdb920c1de3591747f4428b996d5a38e",
+                "reference": "91922aaecdb920c1de3591747f4428b996d5a38e",
                 "shasum": ""
             },
             "require": {
                 "mockery/mockery": "^1.6.10",
                 "php": ">=8.3.0",
-                "phpunit/phpunit": "^10.5|^11.0|^12.0"
+                "phpunit/phpunit": "^10.5|^11.0|^12.0|^13.0"
             },
             "conflict": {
                 "league/flysystem-memory": ">=2.0"
             },
             "require-dev": {
-                "hampel/xenforo-phpstan": "^0.11.0",
+                "hampel/xenforo-phpstan": "^1.0",
                 "league/flysystem": "^1.1.4",
                 "league/flysystem-memory": "^1.0",
                 "nesbot/carbon": "^2.73|^3.0",
@@ -1968,7 +1968,7 @@
                 "xenforo-ltd/xf-cs-fixer": "^1.2"
             },
             "suggest": {
-                "hampel/xenforo-phpstan": "^0.11 - with extension.neon included, PHPStan types the entity makeEntity() and createEntity() return",
+                "hampel/xenforo-phpstan": "^1.0 - with extension.neon included, PHPStan types the entity makeEntity() and createEntity() return",
                 "league/flysystem-memory": "^1.0 - required when swapping out filesystems",
                 "nesbot/carbon": "Gives better control when dealing with time."
             },
@@ -2001,8 +2001,8 @@
                 "issues": "https://github.com/hampel/xenforo-test-framework/issues",
                 "source": "https://github.com/hampel/xenforo-test-framework"
             },
-            "time": "2026-11-29T03:12:56+00:00",
-            "published-time": "2026-11-29T03:30:02+00:00"
+            "time": "2026-11-30T06:25:55+00:00",
+            "published-time": "2026-11-30T22:18:23+00:00"
         },
         {
             "name": "mockery/mockery",
