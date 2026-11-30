@@ -7,6 +7,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class ResetMessageEventsCache extends AbstractLoggingCommand
 {
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this

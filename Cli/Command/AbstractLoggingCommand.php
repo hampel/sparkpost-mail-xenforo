@@ -21,6 +21,7 @@ abstract class AbstractLoggingCommand extends AbstractCommand
      *
      * @see InputInterface::bind()
      * @see InputInterface::validate()
+     * @return void
      */
     protected function initialize(InputInterface $input, OutputInterface $output)
     {
@@ -31,6 +32,9 @@ abstract class AbstractLoggingCommand extends AbstractCommand
         $this->setApi(\XF::app()->container('sparkpostmail.api'));
     }
 
+    /**
+     * @return void
+     */
     public function fail(\Throwable|string|null $exception = null)
     {
         if (is_string($exception))

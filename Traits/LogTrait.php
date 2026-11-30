@@ -12,9 +12,11 @@ trait LogTrait
     /**
      * Implement the log function from LoggerTrait
      *
-     * @param $level
-     * @param $message
-     * @param array $context
+     * Untyped, and void, which is the one signature both psr/log 1 and 3 accept; see CLAUDE.md.
+     *
+     * @param mixed $level
+     * @param string|\Stringable $message
+     * @param array<mixed> $context
      * @return void
      */
     public function log($level, $message, array $context = []): void

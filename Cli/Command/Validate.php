@@ -24,6 +24,9 @@ class Validate extends Command
 {
 	use RendersReport;
 
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this

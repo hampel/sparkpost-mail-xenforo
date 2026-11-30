@@ -8,6 +8,9 @@ use XF\Container;
 
 class Listener
 {
+	/**
+	 * @return void
+	 */
 	public static function appSetup(App $app)
 	{
 		$container = $app->container();
@@ -44,6 +47,9 @@ class Listener
         };
 	}
 
+	/**
+	 * @return void
+	 */
 	public static function appAdminSetup(App $app)
 	{
 		$container = $app->container();
@@ -59,6 +65,10 @@ class Listener
 		}, false);
 	}
 
+	/**
+	 * @param \Symfony\Component\Mailer\Transport\TransportInterface|null $transport
+	 * @return void
+	 */
 	public static function mailerTransportSetup(Container $container, &$transport = null)
 	{
 		if (EmailTransport::isSparkPostEnabled())
@@ -86,6 +96,9 @@ class Listener
 	 * sparkPostApi is claimed rather than declared secret: it overrides the API base url for a
 	 * local stub in development and holds no credential, and claiming the key is what lets the
 	 * API report whether it is set.
+	 *
+	 * @param array<string, array<string, mixed>> $declarations
+	 * @return void
 	 */
 	public static function adminApiRedaction(array &$declarations)
 	{
@@ -100,6 +113,9 @@ class Listener
 	 * returns their outcomes. Credentials is the one left unmarked: it calls SparkPost, so over
 	 * the API it is listed and skipped. Only the Admin API fires this event, so on a forum
 	 * without it this never runs.
+	 *
+	 * @param array<string, array<string, mixed>> $validators
+	 * @return void
 	 */
 	public static function adminApiValidate(array &$validators)
 	{

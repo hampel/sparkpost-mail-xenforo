@@ -6,7 +6,7 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
-    level: 5
+    level: 6
 
     # The add-on's own result cache; without it every add-on on the machine shares one.
     tmpDir: .phpstan.cache

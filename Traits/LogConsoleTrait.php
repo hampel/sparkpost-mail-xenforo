@@ -15,10 +15,17 @@ trait LogConsoleTrait
     /**
      * Any context to be added to logs.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     protected $context = [];
 
+    /**
+     * @param string $level a PSR-3 level
+     * @param string $message what the console shows
+     * @param string|null $logMessage what the log records, if different
+     * @param array<string, mixed> $context
+     * @return void
+     */
     protected function logConsole($level, $message, $logMessage = null, $context = [])
     {
         $logMessage = $logMessage ?? $message;
@@ -32,9 +39,11 @@ trait LogConsoleTrait
     /**
      * Implement the log function from LoggerTrait
      *
-     * @param $level
-     * @param $message
-     * @param array $context
+     * Untyped, and void, which is the one signature both psr/log 1 and 3 accept; see CLAUDE.md.
+     *
+     * @param mixed $level
+     * @param string|\Stringable $message
+     * @param array<mixed> $context
      * @return void
      */
     public function log($level, $message, array $context = []): void

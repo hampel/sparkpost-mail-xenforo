@@ -10,6 +10,9 @@ class FetchMessageEvents extends AbstractLoggingCommand
 {
     use JobRunnerTrait;
 
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this

@@ -7,6 +7,9 @@ use Hampel\SparkPostMail\Repository\MessageEventRepository;
 
 class MessageEvents
 {
+	/**
+	 * @return void
+	 */
 	public static function fetchMessageEvents()
 	{
 		if (EmailTransport::isSparkPostEnabled())
@@ -15,6 +18,9 @@ class MessageEvents
 		}
 	}
 
+	/**
+	 * @return void
+	 */
 	public static function processMessageEvents()
 	{
 		if (EmailTransport::isSparkPostEnabled())
@@ -23,6 +29,9 @@ class MessageEvents
 		}
 	}
 
+	/**
+	 * @return void
+	 */
 	public static function dailyCleanup()
 	{
 		\XF::repository(MessageEventRepository::class)->pruneMessageEvents();

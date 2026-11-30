@@ -4,6 +4,9 @@ use XF\Mvc\ParameterBag;
 
 class Option extends XFCP_Option
 {
+	/**
+	 * @return \XF\Mvc\Reply\AbstractReply
+	 */
 	public function actionEmailTransportSetup(ParameterBag $params)
 	{
 		if ($this->isPost())
@@ -24,6 +27,9 @@ class Option extends XFCP_Option
 		return parent::actionEmailTransportSetup($params);
 	}
 
+	/**
+	 * @return \XF\Mvc\Reply\AbstractReply
+	 */
 	public function actionEmailTransportSparkpost(ParameterBag $params)
 	{
 		$this->assertPostOnly();

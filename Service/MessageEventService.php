@@ -18,9 +18,15 @@ class MessageEventService extends AbstractService
     /** @var ArrayCollection<MessageEvent> */
     protected ArrayCollection $events;
 
+    /**
+     * @var int|float seconds; 0 means no limit
+     */
     protected $timeLimit = 0;
 
 
+    /**
+     * @return void
+     */
     protected function setup()
     {
         $this->setLogger($this->app->container('sparkpostmail.log'));
@@ -29,12 +35,17 @@ class MessageEventService extends AbstractService
 
     /**
      * @param ArrayCollection<MessageEvent> $events
+     * @return void
      */
     public function setEvents(ArrayCollection $events)
     {
         $this->events = $events;
     }
 
+    /**
+     * @param int|float $timeLimit
+     * @return void
+     */
     public function setTimeLimit($timeLimit)
     {
         $this->timeLimit = $timeLimit;
@@ -60,6 +71,9 @@ class MessageEventService extends AbstractService
         return $count;
     }
 
+    /**
+     * @return \XF\Entity\EmailBounceLog
+     */
     public function parseEvent(MessageEvent $event)
     {
         $payload = $event['payload'];
@@ -93,6 +107,9 @@ class MessageEventService extends AbstractService
         return $this->processEvent($parsed);
     }
 
+    /**
+     * @return \XF\Entity\EmailBounceLog
+     */
     public function processEvent(ParsedMessage $event)
     {
         $action = null;
@@ -145,6 +162,9 @@ class MessageEventService extends AbstractService
         return $this->logBounceMessage($action, $event);
     }
 
+    /**
+     * @return string the action taken
+     */
     public function processBounce(ParsedMessage $event)
     {
         /** @var Processor $processor */
@@ -217,12 +237,18 @@ class MessageEventService extends AbstractService
         return null;
     }
 
+    /**
+     * @return string
+     */
     public function processBlock(ParsedMessage $event)
     {
         // nothing to do for now
         return 'block';
     }
 
+    /**
+     * @return string
+     */
     public function processUnsubscribe(ParsedMessage $event)
     {
         $user = $event->user;
@@ -329,6 +355,8 @@ class MessageEventService extends AbstractService
      * SparkPost marks a complaint about a digest the same way it marks one about a reply alert.
      *
      * Whether a complaint should do more than this is an open question - see CLAUDE.md.
+     *
+     * @return string
      */
     public function processSpamComplaint(ParsedMessage $event)
     {
@@ -363,6 +391,8 @@ class MessageEventService extends AbstractService
      *
      * The recipient's address is deliberately not in the log line; user_id identifies the member,
      * and the bounce log row carries the address for anyone who needs it.
+     *
+     * @return string
      */
     public function processGenerationFailure(ParsedMessage $event)
     {
@@ -377,6 +407,9 @@ class MessageEventService extends AbstractService
         return 'ignore';
     }
 
+    /**
+     * @return void
+     */
     public function stopAllNonTransactional(EmailStopService $emailStopper)
     {
         // mailing lists are non-transactional - stop them
@@ -386,6 +419,10 @@ class MessageEventService extends AbstractService
         // own emails
     }
 
+    /**
+     * @param string|null $action
+     * @return \XF\Entity\EmailBounceLog
+     */
     public function logBounceMessage($action, ParsedMessage $event)
     {
         /** @var MessageEventRepository $repo */

@@ -69,6 +69,11 @@ class Setup extends AbstractSetup
 		}
 	}
 
+    /**
+     * @param int $previousVersion
+     * @param array<string, mixed> $stateChanges
+     * @return void
+     */
     public function postUpgrade($previousVersion, array &$stateChanges)
     {
         if (\XF::$versionId >= 2030000) { // XF 2.3+

@@ -10,7 +10,7 @@ use XF\Mvc\Entity\Structure;
  * @property string $recipient
  * @property bool $processed
  * @property int $timestamp
- * @property array|null $payload
+ * @property array<string, mixed>|null $payload
  */
 class MessageEvent extends Entity
 {

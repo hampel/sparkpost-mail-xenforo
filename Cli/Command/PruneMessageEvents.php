@@ -7,6 +7,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class PruneMessageEvents extends AbstractLoggingCommand
 {
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this

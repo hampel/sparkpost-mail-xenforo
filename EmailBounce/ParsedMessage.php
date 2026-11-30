@@ -2,23 +2,38 @@
 
 class ParsedMessage
 {
+	/** @var int when SparkPost recorded the event */
 	public $date;
+	/** @var string the SparkPost event type, such as bounce or list_unsubscribe */
 	public $messageType;
+	/** @var int when the message was injected */
 	public $messageDate;
+	/** @var string|null */
 	public $recipient;
+	/** @var int|string SparkPost's bounce class code, 0 when it sent none */
 	public $bounceClass;
+	/** @var string */
 	public $reason;
+	/** @var bool */
 	public $transactional;
+	/** @var string|null */
 	public $campaign;
+	/** @var array<string, mixed>|null the rcpt_meta this add-on attaches at send */
 	public $meta;
+	/** @var string */
 	public $subject;
+	/** @var string|null */
 	public $transmissionId;
 
+	/** @var string the whole payload, as JSON */
 	public $rawMessage;
 
 	/** @var \XF\Entity\User|null */
 	public $user;
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray()
     {
         return [

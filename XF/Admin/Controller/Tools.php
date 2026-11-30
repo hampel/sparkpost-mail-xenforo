@@ -4,6 +4,9 @@ use XF\Entity\User;
 
 class Tools extends XFCP_Tools
 {
+	/**
+	 * @return \XF\Mvc\Reply\AbstractReply
+	 */
 	public function actionTestSparkPostMail()
 	{
 		$this->setSectionContext('sparkpostmailTest');

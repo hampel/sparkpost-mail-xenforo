@@ -129,7 +129,8 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 	}
 
 	/**
-	 * @param $start
+	 * @param float $start
+	 * @return void
 	 */
 	protected function logWorkDone($start)
 	{
@@ -141,6 +142,8 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 	/**
 	 * SparkPost sends Retry-After on a 429 often enough to be worth honouring; fall back to two
 	 * minutes when it did not.
+	 *
+	 * @return JobResult
 	 */
 	protected function rateLimited(?int $retryAfter = null)
 	{
@@ -155,6 +158,10 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 		return $this->resumeLater($continueDate->getTimestamp());
 	}
 
+	/**
+	 * @param int $timestamp
+	 * @return JobResult
+	 */
 	public function resumeLater($timestamp)
 	{
 		$job = $this->resume();
@@ -176,11 +183,18 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 		return JobResult::newComplete($this->jobId, [], sprintf("Job complete: %d events stored for processing", $this->data['events_stored']));
 	}
 
+	/**
+	 * @param int $timestamp
+	 * @return string
+	 */
 	protected function timestampToDateString($timestamp)
 	{
 		return $this->dateString((new \DateTimeImmutable())->setTimestamp($timestamp));
 	}
 
+	/**
+	 * @return string
+	 */
 	protected function dateString(\DateTimeInterface $date)
 	{
 		return $date->format("Y-m-d H:i:sP");

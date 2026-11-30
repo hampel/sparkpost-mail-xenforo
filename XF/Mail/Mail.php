@@ -49,6 +49,9 @@ class Mail extends XFCP_Mail
 		return $this;
 	}
 
+	/**
+	 * @param bool $transactional
+	 */
 	public function setTransactional($transactional): XFMail
 	{
 		if ($this->email instanceof SparkPostEmail)
@@ -59,6 +62,9 @@ class Mail extends XFCP_Mail
 		return $this;
 	}
 
+	/**
+	 * @param bool $openTracking
+	 */
 	public function setOpenTracking($openTracking): XFMail
 	{
 		if ($this->email instanceof SparkPostEmail)
@@ -69,6 +75,9 @@ class Mail extends XFCP_Mail
 		return $this;
 	}
 
+	/**
+	 * @param bool $clickTracking
+	 */
 	public function setClickTracking($clickTracking): XFMail
 	{
 		if ($this->email instanceof SparkPostEmail)

@@ -5,6 +5,11 @@ use Hampel\SparkPost\Transport\SparkPostTransport;
 
 class TransportTest extends AbstractTest
 {
+	/**
+	 * What the mailer returned, or false when the test could not run.
+	 *
+	 * @return \Symfony\Component\Mailer\SentMessage|int|false|null
+	 */
 	public function run()
 	{
 		if (!EmailTransport::isSparkPostEnabled())

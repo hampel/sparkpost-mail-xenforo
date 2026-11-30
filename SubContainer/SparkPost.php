@@ -18,6 +18,9 @@ use XF\SubContainer\AbstractSubContainer;
 
 class SparkPost extends AbstractSubContainer
 {
+	/**
+	 * @return void
+	 */
 	public function initialize()
 	{
 		$container = $this->container;

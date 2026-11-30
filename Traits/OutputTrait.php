@@ -4,6 +4,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 trait OutputTrait
 {
+    /** @var array<string, int> */
     protected $verbosityMap = [
         'debug' => OutputInterface::VERBOSITY_DEBUG,
         'info' => OutputInterface::VERBOSITY_VERBOSE,
@@ -15,6 +16,7 @@ trait OutputTrait
         'emergency' => OutputInterface::VERBOSITY_QUIET,
     ];
 
+    /** @var array<string, string|null> */
     protected $styleMap = [
         'debug' => null,
         'info' => 'info',
@@ -31,13 +33,15 @@ trait OutputTrait
      *
      * @param  string  $string
      * @param  string|null  $style
-     * @param  int|string|null  $verbosity
+     * @param  int  $verbosity
      * @return void
      */
     abstract public function line($string, ?string $style = null, int $verbosity = 0) : void;
 
+    /** @return int */
     abstract public function getDefaultVerbosity();
 
+    /** @return int */
     protected function getVerbosity(string $level)
     {
         return $this->verbosityMap[$level] ?? $this->getDefaultVerbosity();

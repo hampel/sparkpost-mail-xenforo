@@ -109,8 +109,11 @@ class BounceClassificationTest extends TestCase
 
 		foreach (BounceClass::cases() as $case)
 		{
-			$this->assertIsString(
+			// the mocked processor answers 'hard'; blocks and the no-action classifications have
+			// their own answers
+			$this->assertContains(
 				$service->processBounce($this->event($case->value)),
+				['hard', 'block', 'unknown'],
 				"bounce class {$case->value} ({$case->name}) could not be processed"
 			);
 		}

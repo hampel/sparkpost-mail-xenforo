@@ -5,7 +5,7 @@ use XF\Option\AbstractOption;
 class EmailTransport extends AbstractOption
 {
 	/**
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function get()
 	{

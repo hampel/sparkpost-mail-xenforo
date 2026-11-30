@@ -19,7 +19,7 @@ class ProcessMessageEventsJob extends AbstractLoggingJob
 	{
 		$start = microtime(true);
 
-		/** @var ArrayCollection $events */
+		/** @var ArrayCollection<\Hampel\SparkPostMail\Entity\MessageEvent> $events */
 		$events = $this->app->repository(MessageEventRepository::class)
             ->getUnprocessedMessageEvents($this->data['batch']);
 
@@ -66,7 +66,8 @@ class ProcessMessageEventsJob extends AbstractLoggingJob
 	}
 
     /**
-     * @param $start
+     * @param float $start
+     * @return void
      */
     protected function logWorkDone($start)
     {

@@ -64,6 +64,8 @@ class ReaderClient implements ClientInterface
 
     /**
      * PSR-7 keeps each header as a list of values; the reader wants one string per header.
+     *
+     * @return array<string, string>
      */
     protected function flattenHeaders(RequestInterface $request) : array
     {

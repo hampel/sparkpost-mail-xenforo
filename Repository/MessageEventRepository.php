@@ -8,6 +8,9 @@ use XF\Mvc\Entity\Repository;
 
 class MessageEventRepository extends Repository
 {
+	/**
+	 * @param array<string, mixed> $event a message event as the API returns it
+	 */
 	public function storeMessageEvent(array $event) : ?MessageEvent
 	{
 		$entity = $this->finder(MessageEventFinder::class)->where('event_id', $event['event_id'])->fetchOne();
@@ -49,26 +52,45 @@ class MessageEventRepository extends Repository
 		return $this->db()->delete('xf_sparkpost_mail_message_event', 'timestamp < ? AND processed = 1', $timestamp);
 	}
 
+	/**
+	 * @return array<string, mixed>|null
+	 */
 	public function getMessageEventDataFromCache()
 	{
 		return $this->app()->simpleCache()->getSet('Hampel/SparkPostMail')->getValue('message-event');
 	}
 
+	/**
+	 * @param array<string, mixed> $data
+	 * @return void
+	 */
 	public function setMessageEventDataToCache($data)
 	{
 		$this->app()->simpleCache()->getSet('Hampel/SparkPostMail')->setValue('message-event', $data);
 	}
 
+	/**
+	 * @return void
+	 */
 	public function resetMessageEventCache()
 	{
 		$this->setMessageEventDataToCache([]);
 	}
 
+	/**
+	 * @param int $last_run
+	 * @param int $run_count
+	 * @param float $run_time
+	 * @return void
+	 */
 	public function setMessageEventCache($last_run, $run_count, $run_time)
 	{
 		$this->setMessageEventDataToCache(compact('last_run', 'run_count', 'run_time'));
 	}
 
+	/**
+	 * @return int|null
+	 */
 	public function getLastRun()
 	{
 		$me = $this->getMessageEventDataFromCache();
@@ -81,6 +103,16 @@ class MessageEventRepository extends Repository
 		return \XF::$time - ($days * 86400);
 	}
 
+    /**
+     * @param int $email_date
+     * @param string $message_type
+     * @param string $action_taken
+     * @param int|null $user_id
+     * @param string|null $recipient
+     * @param string $raw_message
+     * @param int $status_code
+     * @param string $diagnostic_info
+     */
     public function logBounceMessage($email_date, $message_type, $action_taken, $user_id, $recipient, $raw_message, $status_code, $diagnostic_info) : EmailBounceLog
     {
         $bounce = $this->em->create(EmailBounceLog::class);

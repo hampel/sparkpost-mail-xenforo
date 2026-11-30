@@ -12,6 +12,10 @@ use XF\Mvc\Entity\Finder;
  */
 class MessageEventFinder extends Finder
 {
+	/**
+	 * @param int $limit
+	 * @return $this
+	 */
 	public function unprocessed($limit = 100)
 	{
 		$this->where('processed', 0);
