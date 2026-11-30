@@ -11,6 +11,7 @@ class Welcome extends XFCP_Welcome
 	 */
 	protected function getMail(\XF\Entity\User $user)
 	{
+		/** @var \XF\Mail\Mail $mail */
 		$mail = parent::getMail($user);
 
 		if (EmailTransport::isSparkPostEnabled())

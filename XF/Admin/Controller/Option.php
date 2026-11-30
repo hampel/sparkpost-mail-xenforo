@@ -13,7 +13,8 @@ class Option extends XFCP_Option
 		{
 			if($this->filter('new_type', 'str') == 'sparkpost')
 			{
-				$option = $this->assertEmailTransportOption($params->option_id);
+				/** @var \XF\Entity\Option $option */
+		$option = $this->assertEmailTransportOption($params->option_id);
 
 				$viewParams = [
 					'option' => $option,
@@ -34,6 +35,7 @@ class Option extends XFCP_Option
 	{
 		$this->assertPostOnly();
 
+		/** @var \XF\Entity\Option $option */
 		$option = $this->assertEmailTransportOption($params->option_id);
 
 		$optionValue = $this->filter([

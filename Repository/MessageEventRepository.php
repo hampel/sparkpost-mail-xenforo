@@ -57,15 +57,20 @@ class MessageEventRepository extends Repository
 	{
     	$timestamp = $this->daysAgo($days);
 
-		return $this->db()->delete('xf_sparkpost_mail_message_event', 'timestamp < ? AND processed = 1', $timestamp);
+		// the adapter answers the affected row count
+		$deleted = $this->db()->delete('xf_sparkpost_mail_message_event', 'timestamp < ? AND processed = 1', $timestamp);
+
+		return is_numeric($deleted) ? (int) $deleted : 0;
 	}
 
 	/**
-	 * @return array<string, mixed>|null
+	 * @return array<mixed>|null
 	 */
 	public function getMessageEventDataFromCache()
 	{
-		return $this->app()->simpleCache()->getSet('Hampel/SparkPostMail')->getValue('message-event');
+		$data = $this->app()->simpleCache()->getSet('Hampel/SparkPostMail')->getValue('message-event');
+
+		return is_array($data) ? $data : null;
 	}
 
 	/**

@@ -96,7 +96,10 @@ class Setup extends AbstractSetup
 		}
 
         // check we don't have WndSparkPost installed
-        if (array_key_exists('Hampel/WndSparkPost', $this->app->get('addon.cache')))
+        /** @var array<string, int> $installed add-on ids to version ids */
+        $installed = $this->app->get('addon.cache');
+
+        if (array_key_exists('Hampel/WndSparkPost', $installed))
         {
             $errors[] = "This version of SparkPostMail is incompatible with What's New Digest adapter for SparkPost - please uninstall the adapter addon before proceeding";
         }

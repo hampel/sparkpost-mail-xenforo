@@ -7,7 +7,6 @@ use Hampel\SparkPostMail\EmailBounce\Payload;
 use Hampel\SparkPostMail\Entity\MessageEvent;
 use Hampel\SparkPostMail\Repository\MessageEventRepository;
 use Hampel\SparkPostMail\Traits\LogTrait;
-use XF\EmailBounce\Processor;
 use XF\Mvc\Entity\ArrayCollection;
 use XF\Service\AbstractService;
 use XF\Service\User\EmailStopService;
@@ -172,8 +171,9 @@ class MessageEventService extends AbstractService
      */
     public function processBounce(ParsedMessage $event)
     {
-        /** @var Processor $processor */
-        $processor = $this->app->get('bounce')->processor();
+        /** @var \XF\SubContainer\Bounce $bounce */
+        $bounce = $this->app->get('bounce');
+        $processor = $bounce->processor();
 
         $user = $event->user;
         if (!$user)
@@ -220,7 +220,10 @@ class MessageEventService extends AbstractService
             return $this->processBlock($event);
         }
 
-        return $processor->takeBounceAction($user, $type, $bounceDate);
+        // core answers 'hard', 'soft' or 'soft_hard', or throws for a type it does not know
+        $action = $processor->takeBounceAction($user, $type, $bounceDate);
+
+        return is_string($action) ? $action : 'unknown';
     }
 
     /**

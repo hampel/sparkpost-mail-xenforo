@@ -65,6 +65,7 @@ class Listener
 
 		$container->factory('sparkpostmail.test', function($class, array $params, Container $c) use ($app)
 		{
+			/** @var class-string<\Hampel\SparkPostMail\Test\AbstractTest> $class a test under Test/, by short name */
 			$class = \XF::stringToClass($class, '\%s\Test\%s');
 			$class = $app->extendClass($class);
 

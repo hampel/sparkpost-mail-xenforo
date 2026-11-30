@@ -10,6 +10,7 @@ use Hampel\SparkPost\Transport\EventListener\SinkEnvelopeListener;
 use Hampel\SparkPost\Transport\EmailConverter;
 use Hampel\SparkPost\Transport\SparkPostTransport;
 use Hampel\SparkPostMail\Http\ReaderClient;
+use Psr\Log\LoggerInterface;
 use Hampel\SparkPostMail\Log\LazyLogger;
 use Hampel\SparkPostMail\Option\EmailTransport;
 use Hampel\SparkPostMail\Option\MessageEventsBatchSize;
@@ -25,7 +26,7 @@ class SparkPost extends AbstractSubContainer
 	{
 		$container = $this->container;
 
-		$container['http'] = function($c)
+		$container['http'] = function(\XF\Container $c)
 		{
 			// A manually configured API url means a dev server on localhost, which the untrusted
 			// path's SSRF checks reject - that, and only that, is what the trusted flag is for.
@@ -43,7 +44,7 @@ class SparkPost extends AbstractSubContainer
 		// handler calls XF\App::mailer() while building a channel. Taking the logger eagerly
 		// here closes that loop and recurses until the stack is exhausted - which is what 5.0.0
 		// shipped. See Log\LazyLogger.
-		$container['log'] = function($c)
+		$container['log'] = function(\XF\Container $c)
 		{
 			return new LazyLogger(function()
 			{
@@ -51,7 +52,7 @@ class SparkPost extends AbstractSubContainer
 			});
 		};
 
-		$container['sparkpost'] = function($c)
+		$container['sparkpost'] = function(\XF\Container $c)
 		{
 			// a clear failure rather than the TypeError the package's Config would raise on null
 			$apiKey = EmailTransport::getApiKey()
@@ -64,10 +65,19 @@ class SparkPost extends AbstractSubContainer
 			// PSR-17 request and stream factories; XenForo ships guzzlehttp/psr7
 			$factory = new HttpFactory();
 
-			return new SparkPostClient($config, $c['http'], $factory, $factory, $c['log']);
+			/** @var ReaderClient $http */
+
+			$http = $c['http'];
+
+			/** @var LoggerInterface $log */
+
+			$log = $c['log'];
+
+
+			return new SparkPostClient($config, $http, $factory, $factory, $log);
 		};
 
-		$container['transport'] = function($c)
+		$container['transport'] = function(\XF\Container $c)
 		{
 			$dispatcher = new EventDispatcher();
 
@@ -86,7 +96,16 @@ class SparkPost extends AbstractSubContainer
 			// templates never use SparkPost syntax, so nothing is lost by escaping everything.
 			$converter = new EmailConverter(escapeTemplateSyntax: true);
 
-			return new SparkPostTransport($c['sparkpost'], $dispatcher, $c['log'], $converter);
+			/** @var SparkPostClient $client */
+
+			$client = $c['sparkpost'];
+
+			/** @var LoggerInterface $log */
+
+			$log = $c['log'];
+
+
+			return new SparkPostTransport($client, $dispatcher, $log, $converter);
 		};
 
 		// the events the fetch asks for - bounces, unsubscribes and complaints, plus generation

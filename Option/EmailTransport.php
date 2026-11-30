@@ -9,7 +9,17 @@ class EmailTransport extends AbstractOption
 	 */
 	public static function get()
 	{
-		return \XF::options()->emailTransport;
+		$value = \XF::options()->emailTransport;
+
+		// core's own option, always an array; an empty one reads as no transport selected
+		$transport = [];
+
+		foreach (is_array($value) ? $value : [] AS $key => $item)
+		{
+			$transport[(string) $key] = $item;
+		}
+
+		return $transport;
 	}
 
 	/**
