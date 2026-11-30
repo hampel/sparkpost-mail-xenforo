@@ -45,7 +45,7 @@ trait OutputTrait
 
     /**
      * @param string $level
-     * @return mixed|null
+     * @return string|null
      */
     protected function getStyle(string $level) : ?string
     {

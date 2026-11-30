@@ -5,7 +5,7 @@ use Hampel\SparkPostMail\Option\EmailTransport;
 class Welcome extends XFCP_Welcome
 {
 	/**
-	 * @param User $user
+	 * @param \XF\Entity\User $user
 	 *
 	 * @return \XF\Mail\Mail
 	 */

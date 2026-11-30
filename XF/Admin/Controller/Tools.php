@@ -22,7 +22,7 @@ class Tools extends XFCP_Tools
 			$test = $this->filter('test', 'str');
 			$options = $this->filter('options', 'array');
 
-			/** @var AbstractTest $tester */
+			/** @var \Hampel\SparkPostMail\Test\AbstractTest|null $tester */
 			$tester = $this->app->container()->create('sparkpostmail.test', $test, [$this, $options]);
 			if ($tester)
 			{
@@ -42,7 +42,7 @@ class Tools extends XFCP_Tools
     /**
      * @param User $user
      *
-     * @return Mail
+     * @return \Hampel\SparkPostMail\XF\Mail\Mail
      */
     protected function getMail(User $user)
     {

@@ -29,3 +29,16 @@ parameters:
     stubFiles:
         - _output/option_hint.php
 
+    # Route parameters have no static type anywhere; this is the one magic class crated, so entity
+    # columns and options are still checked.
+    universalObjectCratesClasses:
+        - XF\Mvc\ParameterBag
+
+    ignoreErrors:
+        # Core's own option, which this add-on's option hint does not declare. It is read in one
+        # place, the helper every other read goes through.
+        -
+            identifier: property.notFound
+            message: '#^Access to an undefined property XF\\Options::\$emailTransport\.$#'
+            path: Option/EmailTransport.php
+            count: 1

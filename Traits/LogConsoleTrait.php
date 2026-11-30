@@ -51,7 +51,7 @@ trait LogConsoleTrait
      *
      * @param  string  $string
      * @param  string|null  $style
-     * @param  int|null $verbosity
+     * @param  int $verbosity
      * @return void
      */
     public function line($string, ?string $style = null, int $verbosity = 0) : void

@@ -4,6 +4,7 @@ use Hampel\SparkPostMail\EmailBounce\ParsedMessage;
 use Hampel\SparkPostMail\Entity\MessageEvent;
 use Hampel\SparkPostMail\Service\MessageEventService;
 use Mockery as m;
+use Tests\Fixture\StrictLogger;
 use Tests\TestCase;
 use XF\EmailBounce\Processor;
 use XF\SubContainer\Bounce;
@@ -284,18 +285,11 @@ class MessageEventDispatchTest extends TestCase
 		$this->app()->service(MessageEventService::class)->processEvent($event);
 	}
 
-	protected function recordingLogger(): \Psr\Log\AbstractLogger
+	protected function recordingLogger(): StrictLogger
 	{
-		$logger = new class extends \Psr\Log\AbstractLogger {
-			public array $records = [];
-
-			public function log($level, $message, array $context = []): void
-			{
-				$this->records[] = [$level, $message, $context];
-			}
-		};
-
-		$this->swap('sparkpostmail.log', $logger);
+		// refuses what Monolog refuses, which a logger that records anything would not
+		$logger = new StrictLogger();
+		$this->swap('sparkpostmail.log', fn () => $logger);
 
 		return $logger;
 	}
