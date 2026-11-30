@@ -106,7 +106,7 @@ class ProcessBatchSizingTest extends TestCase
 	 */
 	protected function expectUnprocessed(int $expectedBatch, int $returnCount): void
 	{
-		$events = new ArrayCollection(array_fill(0, $returnCount, m::mock()));
+		$events = new ArrayCollection(array_fill(0, $returnCount, m::mock(\Hampel\SparkPostMail\Entity\MessageEvent::class)));
 
 		$this->mockRepository('Hampel\SparkPostMail:MessageEvent', function ($mock) use ($expectedBatch, $events)
 		{

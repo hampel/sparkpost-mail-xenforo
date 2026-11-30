@@ -90,6 +90,8 @@ class ProcessEventsLoopTest extends TestCase
 	 * with the database adapter mocked out instead. The insert is what proves the loop saved.
 	 *
 	 * @param int $count how many events to build
+	 *
+	 * @return list<MessageEvent>
 	 */
 	protected function events(int $count): array
 	{
@@ -100,6 +102,7 @@ class ProcessEventsLoopTest extends TestCase
 			// setTrusted, not assignment - setting the primary key normally sends the entity to
 			// the finder to check uniqueness, which needs a database this test does not have
 			$event = $this->app()->em()->create(MessageEvent::class);
+			$this->assertInstanceOf(MessageEvent::class, $event);
 			$event->setTrusted('event_id', str_pad((string) $i, 32, '0', STR_PAD_LEFT));
 			$event->setTrusted('type', 'bounce');
 			$event->setTrusted('recipient', 'probe@example.com');

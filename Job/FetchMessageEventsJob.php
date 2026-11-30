@@ -105,8 +105,9 @@ class FetchMessageEventsJob extends AbstractLoggingJob
 			$this->error("SparkPost API call failed", ['message' => $e->getMessage()]);
 			\XF::logException($e, false, "SparkPostMail: SparkPost API call failed: ");
 
-			// failure
-			return $this->fail($e);
+			// fail() takes an Exception, and the package's interface promises only a Throwable; every
+			// class it ships is an Exception, so the wrap is for one it might add
+			return $this->fail($e instanceof \Exception ? $e : new \RuntimeException($e->getMessage(), 0, $e));
 		}
 	}
 
