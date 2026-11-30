@@ -80,10 +80,9 @@ class MailMetadataTest extends TestCase
 		$mail = $this->app()->mailer()->newMail();
 		$mail->setToUser($this->member());
 
-		$this->assertSame(
-			['username' => 'Member', 'user_id' => 42],
-			$mail->getEmailObject()->getMetadata()
-		);
+		$email = $mail->getEmailObject();
+		$this->assertInstanceOf(SparkPostEmail::class, $email);
+		$this->assertSame(['username' => 'Member', 'user_id' => 42], $email->getMetadata());
 	}
 
 	public function test_the_transactional_flag_reaches_the_message()
@@ -93,8 +92,10 @@ class MailMetadataTest extends TestCase
 		$mail = $this->app()->mailer()->newMail();
 		$mail->setTransactional(false);
 
+		$email = $mail->getEmailObject();
+		$this->assertInstanceOf(SparkPostEmail::class, $email);
 		$this->assertFalse(
-			$mail->getEmailObject()->isTransactional(),
+			$email->isTransactional(),
 			'a non-transactional message is what makes an unsubscribe actionable rather than ignored'
 		);
 	}
@@ -114,5 +115,29 @@ class MailMetadataTest extends TestCase
 			$email,
 			'every extension guards on isSparkPostEnabled(); none may act when SMTP is selected'
 		);
+	}
+
+	/**
+	 * Each setter acts on the message only when it is a SparkPostEmail, not whenever the option
+	 * says SparkPost is selected. The constructor swaps the message in under that option, so the
+	 * two usually agree - but where they do not, the old guard called a SparkPost method on a
+	 * plain Symfony Email, which is a fatal error in the middle of sending.
+	 */
+	public function test_a_plain_message_is_left_alone_while_sparkpost_is_selected()
+	{
+		$this->setTransport('sparkpost');
+
+		$mail = $this->app()->mailer()->newMail();
+
+		$plain = new Email();
+		(new \ReflectionProperty(\XF\Mail\Mail::class, 'email'))->setValue($mail, $plain);
+
+		$mail->setToUser($this->member());
+		$mail->setTemplate('sparkpostmail_outbound_email_test');
+		$mail->setTransactional(false);
+		$mail->setOpenTracking(true);
+		$mail->setClickTracking(true);
+
+		$this->assertSame($plain, $mail->getEmailObject());
 	}
 }

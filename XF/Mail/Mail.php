@@ -18,11 +18,14 @@ class Mail extends XFCP_Mail
 		}
 	}
 
+	// Every setter below guards on the message rather than on the option: the constructor is the
+	// one place the option decides, and a SparkPost method called on anything else is a fatal.
+
 	public function setToUser(User $user): XFMail
 	{
 		parent::setToUser($user);
 
-		if (EmailTransport::isSparkPostEnabled())
+		if ($this->email instanceof SparkPostEmail)
 		{
 			$username = $user->username;
 			$user_id = $user->user_id;
@@ -37,7 +40,7 @@ class Mail extends XFCP_Mail
 	{
 		parent::setTemplate($name, $params);
 
-		if (EmailTransport::isSparkPostEnabled())
+		if ($this->email instanceof SparkPostEmail)
 		{
 			// set the template as the campaign_id so we can associate message event data with original message type
 			$this->email->setCampaignId($name);
@@ -48,7 +51,7 @@ class Mail extends XFCP_Mail
 
 	public function setTransactional($transactional): XFMail
 	{
-		if (EmailTransport::isSparkPostEnabled())
+		if ($this->email instanceof SparkPostEmail)
 		{
 			$this->email->setTransactional($transactional);
 		}
@@ -58,7 +61,7 @@ class Mail extends XFCP_Mail
 
 	public function setOpenTracking($openTracking): XFMail
 	{
-		if (EmailTransport::isSparkPostEnabled())
+		if ($this->email instanceof SparkPostEmail)
 		{
 			$this->email->setOpenTracking($openTracking);
 		}
@@ -68,7 +71,7 @@ class Mail extends XFCP_Mail
 
 	public function setClickTracking($clickTracking): XFMail
 	{
-		if (EmailTransport::isSparkPostEnabled())
+		if ($this->email instanceof SparkPostEmail)
 		{
 			$this->email->setClickTracking($clickTracking);
 		}
