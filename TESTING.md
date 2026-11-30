@@ -23,7 +23,7 @@ What this add-on touches, what breaks quietly, and who has to check it.
 | `XF\Mail\Mailer` | `applyMailDefaults` marks everything transactional, applies the tracking options |
 | `XF\Job\UserEmail` | marks bulk user email non-transactional |
 | `XF\Service\User\Welcome` | marks welcome email non-transactional |
-| `XF\Admin\Controller\Tools` | adds the test page; marks its own test mail non-transactional |
+| `XF\Admin\Controller\Tools` | adds the test page; marks What's New Digest's test digest non-transactional (execute order 100, above that add-on's 10) |
 | `XF\Admin\Controller\Option` | adds the SparkPost branch to the email transport setup flow |
 | `Hampel\WhatsNewDigest\Job\SendDigest` | marks digests non-transactional — only loads if that add-on is installed |
 

@@ -43,6 +43,10 @@ class Tools extends XFCP_Tools
 	}
 
     /**
+     * Core's Tools controller has no getMail(): this overrides What's New Digest's, which builds
+     * its test digest. It runs only because this extension's execute_order (100) is above that
+     * add-on's (10), which makes this class the outer one. Without that add-on nothing calls it.
+     *
      * @param User $user
      *
      * @return \Hampel\SparkPostMail\XF\Mail\Mail
