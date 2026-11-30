@@ -1,5 +1,6 @@
 <?php namespace Hampel\SparkPostMail\Repository;
 
+use Hampel\SparkPostMail\EmailBounce\Payload;
 use Hampel\SparkPostMail\Entity\MessageEvent;
 use Hampel\SparkPostMail\Finder\MessageEventFinder;
 use XF\Entity\EmailBounceLog;
@@ -13,18 +14,21 @@ class MessageEventRepository extends Repository
 	 */
 	public function storeMessageEvent(array $event) : ?MessageEvent
 	{
-		$entity = $this->finder(MessageEventFinder::class)->where('event_id', $event['event_id'])->fetchOne();
+		// an empty value fails the entity's required check, so a malformed event is not stored
+		$eventId = Payload::string($event, 'event_id') ?? '';
+
+		$entity = $this->finder(MessageEventFinder::class)->where('event_id', $eventId)->fetchOne();
 
 		if (!$entity)
 		{
 			// didn't find an existing entity - create a new one
 			$entity = $this->em->create(MessageEvent::class);
-			$entity->event_id = $event['event_id'];
+			$entity->event_id = $eventId;
 		}
 
-		$entity->type = $event['type'];
-		$entity->recipient = $event['rcpt_to'];
-		$entity->timestamp = (new \DateTimeImmutable($event['timestamp']))->getTimestamp();
+		$entity->type = Payload::string($event, 'type') ?? '';
+		$entity->recipient = Payload::string($event, 'rcpt_to') ?? '';
+		$entity->timestamp = Payload::time($event, 'timestamp') ?? \XF::$time;
 		$entity->payload = $event;
 
 		if ($entity->save(false))
@@ -98,7 +102,7 @@ class MessageEventRepository extends Repository
 	public function getLastRun()
 	{
 		$me = $this->getMessageEventDataFromCache();
-		return (isset($me['last_run'])) ? intval($me['last_run']) : null;
+		return is_array($me) ? Payload::int($me, 'last_run') : null;
 	}
 
 	protected function daysAgo(int $days) : int

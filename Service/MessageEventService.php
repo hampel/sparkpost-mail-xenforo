@@ -3,6 +3,7 @@
 use Hampel\SparkPost\MessageEvent\BounceClass;
 use Hampel\SparkPost\MessageEvent\BounceClassification;
 use Hampel\SparkPostMail\EmailBounce\ParsedMessage;
+use Hampel\SparkPostMail\EmailBounce\Payload;
 use Hampel\SparkPostMail\Entity\MessageEvent;
 use Hampel\SparkPostMail\Repository\MessageEventRepository;
 use Hampel\SparkPostMail\Traits\LogTrait;
@@ -78,20 +79,20 @@ class MessageEventService extends AbstractService
      */
     public function parseEvent(MessageEvent $event)
     {
-        $payload = $event['payload'];
+        $payload = $event->payload ?? [];
 
         $parsed = new ParsedMessage();
-        $parsed->date = $event['timestamp'];
-        $parsed->messageType = $event['type'];
-        $parsed->messageDate = isset($payload['injection_time']) ? (new \DateTimeImmutable($payload['injection_time']))->getTimestamp() : 0;
-        $parsed->recipient = $payload['rcpt_to'] ?? null;
-        $parsed->bounceClass = $payload['bounce_class'] ?? 0;
-        $parsed->reason = $payload['reason'] ?? '';
-        $parsed->transactional = isset($payload['transactional']) && ($payload['transactional'] == 1);
-        $parsed->campaign = $payload['campaign_id'] ?? null;
-        $parsed->meta = $payload['rcpt_meta'] ?? null;
-        $parsed->subject = $payload['subject'] ?? '';
-        $parsed->transmissionId = $payload['transmission_id'] ?? null;
+        $parsed->date = $event->timestamp;
+        $parsed->messageType = $event->type;
+        $parsed->messageDate = Payload::time($payload, 'injection_time') ?? 0;
+        $parsed->recipient = Payload::string($payload, 'rcpt_to');
+        $parsed->bounceClass = Payload::string($payload, 'bounce_class') ?? 0;
+        $parsed->reason = Payload::string($payload, 'reason') ?? '';
+        $parsed->transactional = Payload::flag($payload, 'transactional');
+        $parsed->campaign = Payload::string($payload, 'campaign_id');
+        $parsed->meta = Payload::map($payload, 'rcpt_meta');
+        $parsed->subject = Payload::string($payload, 'subject') ?? '';
+        $parsed->transmissionId = Payload::string($payload, 'transmission_id');
 
         $this->debug("Message event", $parsed->logContext());
 
