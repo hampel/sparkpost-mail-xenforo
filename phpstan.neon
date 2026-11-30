@@ -6,7 +6,7 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
-    level: 3
+    level: 4
 
     # The add-on's own result cache; without it every add-on on the machine shares one.
     tmpDir: .phpstan.cache
@@ -48,4 +48,17 @@ parameters:
             identifier: property.notFound
             message: '#^Access to an undefined property XF\\Options::\$emailTransport\.$#'
             path: Option/EmailTransport.php
+            count: 1
+        # The default arm is deliberately unreachable today: the package adds BounceClassification
+        # cases in a minor, and the arm is what stops one being a fatal in the processing job. See
+        # CLAUDE.md, "The match's default arm is load-bearing".
+        -
+            identifier: match.alwaysTrue
+            path: Service/MessageEventService.php
+            count: 1
+        # The placeholder that keeps the Feature suite collecting on a clean clone; see its
+        # docblock.
+        -
+            identifier: method.alreadyNarrowedType
+            path: tests/Feature/ExampleTest.php
             count: 1
