@@ -6,7 +6,7 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
-    level: 6
+    level: 7
 
     # The add-on's own result cache; without it every add-on on the machine shares one.
     tmpDir: .phpstan.cache
@@ -61,4 +61,11 @@ parameters:
         -
             identifier: method.alreadyNarrowedType
             path: tests/Feature/ExampleTest.php
+            count: 1
+        # The pre-2.0 options migration, which CLAUDE.md says to leave alone. It encodes an array
+        # json_decode() has just produced, which cannot fail to encode.
+        -
+            identifier: argument.type
+            message: '#executeUpgradeQuery\(\) expects array\|string, string\|false given#'
+            path: Setup.php
             count: 1
