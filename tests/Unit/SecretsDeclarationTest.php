@@ -116,9 +116,14 @@ class SecretsDeclarationTest extends TestCase
 	{
 		$source = '';
 
-		foreach (glob($this->addOnRoot() . '/{*.php,*/*.php,*/*/*.php}', GLOB_BRACE) ?: [] AS $file)
+		// One glob per depth rather than GLOB_BRACE, which musl does not define - so on an Alpine
+		// PHP, the sandbox image among them, the constant is an Error.
+		foreach (['/*.php', '/*/*.php', '/*/*/*.php'] AS $pattern)
 		{
-			$source .= file_get_contents($file);
+			foreach (glob($this->addOnRoot() . $pattern) ?: [] AS $file)
+			{
+				$source .= file_get_contents($file);
+			}
 		}
 
 		$unread = [];
