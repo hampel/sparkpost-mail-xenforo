@@ -42,7 +42,11 @@ class MessageEventRepository extends Repository
 	 */
 	public function getUnprocessedMessageEvents(int $limit = 100) : ArrayCollection
 	{
-		return $this->finder(MessageEventFinder::class)->unprocessed($limit)->fetch();
+		$events = $this->finder(MessageEventFinder::class)->unprocessed($limit)->fetch();
+
+		// fetch() is declared to return any collection; it builds an ArrayCollection today, and
+		// this keeps the declared return type true if that ever changes
+		return $events instanceof ArrayCollection ? $events : new ArrayCollection($events->toArray());
 	}
 
 	public function pruneMessageEvents(int $days = 28) : int
@@ -110,7 +114,7 @@ class MessageEventRepository extends Repository
      * @param int|null $user_id
      * @param string|null $recipient
      * @param string $raw_message
-     * @param int $status_code
+     * @param int|string $status_code SparkPost's bounce class, stored in a string column
      * @param string $diagnostic_info
      */
     public function logBounceMessage($email_date, $message_type, $action_taken, $user_id, $recipient, $raw_message, $status_code, $diagnostic_info) : EmailBounceLog

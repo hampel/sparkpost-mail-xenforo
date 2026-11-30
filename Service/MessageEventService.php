@@ -93,7 +93,9 @@ class MessageEventService extends AbstractService
 
         $this->debug("Message event", $parsed->logContext());
 
-        $parsed->rawMessage = json_encode($payload, JSON_PRETTY_PRINT | JSON_PARTIAL_OUTPUT_ON_ERROR);
+        // partial output covers bad UTF-8; false is left only for a payload nested past the depth
+        // limit, which is still worth a bounce-log row
+        $parsed->rawMessage = json_encode($payload, JSON_PRETTY_PRINT | JSON_PARTIAL_OUTPUT_ON_ERROR) ?: '';
 
         if (isset($parsed->recipient))
         {
