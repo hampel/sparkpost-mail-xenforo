@@ -4,3 +4,4 @@ _releases/
 .phpunit.result.cache
 .phpunit.cache/
 CLAUDE.local.md
+/.phpstan.cache/
