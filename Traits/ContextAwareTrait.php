@@ -18,5 +18,7 @@ trait ContextAwareTrait
     public function setContext(array $context = [])
     {
         $this->context = array_merge($this->context, $context);
+
+        return $this;
     }
 }

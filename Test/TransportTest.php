@@ -29,6 +29,7 @@ class TransportTest extends AbstractTest
 		$transactional = $this->getCheckbox('transactional');
 
 		$validator = $this->app->validator('Email');
+		$error = null;
 		if (!$validator->isValid($email, $error))
 		{
 			$this->errorMessage(\XF::phrase('sparkpostmail_invalid_email_address'));

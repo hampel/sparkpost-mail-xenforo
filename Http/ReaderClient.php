@@ -48,6 +48,9 @@ class ReaderClient implements ClientInterface
             $options['body'] = $body;
         }
 
+        // an out-parameter the reader fills on failure
+        $error = null;
+
         $response = $this->reader->$method(
             $request->getMethod(),
             (string) $request->getUri(),

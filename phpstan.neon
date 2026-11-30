@@ -4,7 +4,7 @@ includes:
     - vendor/hampel/xenforo-test-framework/extension.neon
 
 parameters:
-    level: 0
+    level: 1
 
     # The add-on's own result cache; without it every add-on on the machine shares one.
     tmpDir: .phpstan.cache

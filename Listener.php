@@ -18,7 +18,7 @@ class Listener
 			return new $class($c, $app);
 		};
 
-        $container['sparkpostmail.log'] = function(\XF\Container $c) use ($app)
+        $container['sparkpostmail.log'] = function(\XF\Container $c)
         {
             // Hampel/Monolog is a soft dependency - it is not in addon.json require. Without the
             // NullLogger fallback this returns null, and every consumer passes the result straight
