@@ -40,6 +40,22 @@ abstract class TestCase extends BaseTestCase
 	 * A file the test cannot do without, so an unreadable one fails the test by name rather than
 	 * arriving as false.
 	 */
+	/**
+	 * A job the test is about, so a class XenForo cannot build fails the test by name.
+	 *
+	 * @template T of \XF\Job\AbstractJob
+	 * @param class-string<T> $class
+	 * @param array<string, mixed> $data
+	 * @return T
+	 */
+	protected function makeJob(string $class, array $data = [], int $previousAttempts = 0): \XF\Job\AbstractJob
+	{
+		$job = $this->app()->job($class, 1, $data, $previousAttempts);
+		$this->assertNotNull($job, "XenForo could not build {$class}");
+
+		return $job;
+	}
+
 	protected static function json(mixed $value): string
 	{
 		return json_encode($value, JSON_THROW_ON_ERROR);

@@ -39,7 +39,7 @@ class FetchPagingTest extends TestCase
 	 */
 	protected function runJob(array $data = []): \XF\Job\JobResult
 	{
-		$job = $this->app()->job(FetchMessageEventsJob::class, 1, $data);
+		$job = $this->makeJob(FetchMessageEventsJob::class, $data);
 
 		return $job->run(10);
 	}

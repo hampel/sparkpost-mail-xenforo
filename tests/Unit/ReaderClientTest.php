@@ -100,7 +100,7 @@ class ReaderClientTest extends TestCase
 
         $this->client()->sendRequest(new Request('GET', 'https://api.sparkpost.com/api/v1/events/message'));
 
-        $this->assertEquals('requestUntrusted', $this->reader->call['method']);
+        $this->assertEquals('requestUntrusted', $this->call()['method']);
     }
 
     public function test_the_trusted_path_is_opt_in(): void
@@ -109,7 +109,7 @@ class ReaderClientTest extends TestCase
 
         $this->client(true)->sendRequest(new Request('GET', 'http://localhost:8080/api/v1/events/message'));
 
-        $this->assertEquals('request', $this->reader->call['method']);
+        $this->assertEquals('request', $this->call()['method']);
     }
 
     public function test_method_and_uri_are_passed_through(): void
@@ -118,8 +118,8 @@ class ReaderClientTest extends TestCase
 
         $this->client()->sendRequest(new Request('POST', 'https://api.sparkpost.com/api/v1/transmissions'));
 
-        $this->assertEquals('POST', $this->reader->call['args']['method']);
-        $this->assertEquals('https://api.sparkpost.com/api/v1/transmissions', $this->reader->call['args']['url']);
+        $this->assertEquals('POST', $this->call()['args']['method']);
+        $this->assertEquals('https://api.sparkpost.com/api/v1/transmissions', $this->call()['args']['url']);
     }
 
     public function test_headers_are_flattened_to_one_string_each(): void
@@ -131,7 +131,7 @@ class ReaderClientTest extends TestCase
             'Accept' => ['application/json', 'text/plain'],
         ]));
 
-        $headers = $this->reader->call['args']['options']['headers'];
+        $headers = $this->call()['args']['options']['headers'];
         $this->assertEquals('key', $headers['Authorization']);
         $this->assertEquals('application/json, text/plain', $headers['Accept']);
     }
@@ -142,7 +142,7 @@ class ReaderClientTest extends TestCase
 
         $this->client()->sendRequest(new Request('POST', 'https://api.sparkpost.com/api/v1/transmissions', [], '{"a":1}'));
 
-        $this->assertEquals('{"a":1}', $this->reader->call['args']['options']['body']);
+        $this->assertEquals('{"a":1}', $this->call()['args']['options']['body']);
     }
 
     public function test_an_empty_body_is_not_forwarded(): void
@@ -151,7 +151,7 @@ class ReaderClientTest extends TestCase
 
         $this->client()->sendRequest(new Request('GET', 'https://api.sparkpost.com/api/v1/events/message'));
 
-        $this->assertArrayNotHasKey('body', $this->reader->call['args']['options']);
+        $this->assertArrayNotHasKey('body', $this->call()['args']['options']);
     }
 
     /**
@@ -164,6 +164,16 @@ class ReaderClientTest extends TestCase
 
         $this->client()->sendRequest(new Request('GET', 'https://api.sparkpost.com/api/v1/events/message'));
 
-        $this->assertArrayNotHasKey('http_errors', $this->reader->call['args']['options']);
+        $this->assertArrayNotHasKey('http_errors', $this->call()['args']['options']);
+    }
+
+    /**
+     * @return array{method: string, args: array<string, mixed>}
+     */
+    protected function call(): array
+    {
+        $this->assertNotNull($this->reader->call, 'the client did not call the reader');
+
+        return $this->reader->call;
     }
 }

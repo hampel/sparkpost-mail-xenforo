@@ -80,7 +80,7 @@ class EventLogLevelsTest extends TestCase
 			$mock->allows()->setMessageEventCache(m::any(), m::any(), m::any());
 		});
 
-		$result = $this->app()->job(FetchMessageEventsJob::class, 1, [])->run(10);
+		$result = $this->makeJob(FetchMessageEventsJob::class)->run(10);
 
 		// the event with no recipient is skipped, so it is not counted as stored
 		$this->assertStringContainsString('1 events stored', $result->statusMessage);

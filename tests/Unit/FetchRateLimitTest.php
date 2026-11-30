@@ -73,7 +73,7 @@ class FetchRateLimitTest extends TestCase
 		$this->respondWith(429, ['Retry-After' => '300']);
 		$before = time();
 
-		$result = $this->app()->job(FetchMessageEventsJob::class, 1, [])->run(10);
+		$result = $this->makeJob(FetchMessageEventsJob::class)->run(10);
 
 		$this->assertFalse($result->completed, 'a rate-limited fetch is not finished');
 		$this->assertGreaterThanOrEqual($before + 300, $result->continueDate);
@@ -94,7 +94,7 @@ class FetchRateLimitTest extends TestCase
 	{
 		$this->respondWith(500);
 
-		$this->app()->job(FetchMessageEventsJob::class, 1, [])->run(10);
+		$this->makeJob(FetchMessageEventsJob::class)->run(10);
 
 		$this->assertContains('error', array_column($this->logger->records, 0));
 		$this->assertNotEmpty($this->getLoggedMessages(), 'the failure did not reach the error log');

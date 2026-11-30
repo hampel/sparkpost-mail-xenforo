@@ -148,6 +148,7 @@ class MessageEventDispatchTest extends TestCase
 	{
 		// before mockDatabase(): building a User reads its column defaults through the database
 		$user = $this->event('spam_complaint')->user;
+		$this->assertNotNull($user);
 
 		$this->mockDatabase(function ($mock)
 		{

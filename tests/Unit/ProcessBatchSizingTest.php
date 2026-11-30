@@ -100,7 +100,7 @@ class ProcessBatchSizingTest extends TestCase
 	 */
 	protected function runJob(array $data = []): JobResult
 	{
-		return $this->app()->job(ProcessMessageEventsJob::class, 1, $data)->run(10);
+		return $this->makeJob(ProcessMessageEventsJob::class, $data)->run(10);
 	}
 
 	/**

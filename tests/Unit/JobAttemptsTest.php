@@ -23,10 +23,13 @@ class JobAttemptsTest extends TestCase
 		];
 	}
 
+	/**
+	 * @param class-string<\XF\Job\AbstractJob> $class
+	 */
 	#[DataProvider('jobs')]
 	public function test_the_attempt_count_reaches_the_job(string $class): void
 	{
-		$job = $this->app()->job($class, 1, [], 3);
+		$job = $this->makeJob($class, [], 3);
 
 		$this->assertSame(3, $job->getPreviousAttempts());
 	}

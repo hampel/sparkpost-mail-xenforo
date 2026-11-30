@@ -50,6 +50,7 @@ class NullGuardsTest extends TestCase
 		$this->expectException(\LogicException::class);
 		$this->expectExceptionMessage('no API key');
 
-		(new SparkPost($this->app()->container(), $this->app()))->sparkpost();
+		$client = (new SparkPost($this->app()->container(), $this->app()))->sparkpost();
+		$this->fail('built ' . get_class($client) . ' with no API key');
 	}
 }
