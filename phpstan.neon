@@ -6,7 +6,7 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
-    level: 1
+    level: 2
 
     # The add-on's own result cache; without it every add-on on the machine shares one.
     tmpDir: .phpstan.cache
@@ -35,6 +35,13 @@ parameters:
         - XF\Mvc\ParameterBag
 
     ignoreErrors:
+        # The test framework hands each mock closure a bare MockInterface, so expects() and allows()
+        # on it name no class for phpstan-mockery to check against. Typing the parameter narrower
+        # than the framework's Closure(MockInterface) would only move the error.
+        -
+            identifier: method.notFound
+            message: '#^Call to an undefined method Mockery\\(Expects)?HigherOrderMessage::#'
+            path: tests/*
         # Core's own option, which this add-on's option hint does not declare. It is read in one
         # place, the helper every other read goes through.
         -
