@@ -16,7 +16,7 @@ class ParsedMessage
 
 	public $rawMessage;
 
-	/** @var \XF\Entity\User */
+	/** @var \XF\Entity\User|null */
 	public $user;
 
     public function toArray()

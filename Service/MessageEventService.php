@@ -51,7 +51,7 @@ class MessageEventService extends AbstractService
 
             $count++;
 
-            $event->processed = 1;
+            $event->processed = true;
             $event->save();
 
             if (microtime(true) - $start >= $this->timeLimit) break;
