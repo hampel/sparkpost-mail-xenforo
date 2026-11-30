@@ -73,7 +73,7 @@ class TransportLoggerCycleTest extends TestCase
 		$this->bindMailBuildingLogger($depth);
 
 		$sub = new SparkPost($this->app()->container(), $this->app());
-		$sub->transport();
+		$this->assertInstanceOf(\Hampel\SparkPost\Transport\SparkPostTransport::class, $sub->transport());
 
 		$this->assertSame(0, $depth, 'building the transport resolved sparkpostmail.log');
 	}
@@ -84,7 +84,7 @@ class TransportLoggerCycleTest extends TestCase
 		$this->bindMailBuildingLogger($depth);
 
 		$sub = new SparkPost($this->app()->container(), $this->app());
-		$sub->sparkpost();
+		$this->assertInstanceOf(\Hampel\SparkPost\SparkPost::class, $sub->sparkpost());
 
 		$this->assertSame(0, $depth, 'building the API client resolved sparkpostmail.log');
 	}

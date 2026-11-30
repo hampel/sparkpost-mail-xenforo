@@ -21,6 +21,11 @@ class StrictLogger extends AbstractLogger
 	/** @var list<array{string, string, array}> */
 	public array $records = [];
 
+	/**
+	 * @param mixed $level - anything, since refusing what is not a PSR-3 level is the point
+	 * @param mixed $message - likewise anything, refused unless it is a string or Stringable
+	 * @param array<mixed> $context
+	 */
 	public function log($level, $message, array $context = []): void
 	{
 		if (!in_array($level, self::LEVELS, true))
