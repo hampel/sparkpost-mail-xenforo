@@ -2,6 +2,8 @@ includes:
     - vendor/hampel/xenforo-phpstan/extension.neon
     # types an entity built with makeEntity() or createEntity() from the name it is given
     - vendor/hampel/xenforo-test-framework/extension.neon
+    # types Mockery's expectations, so $mock->expects()->method() is checked against the class
+    - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
     level: 1
@@ -26,3 +28,4 @@ parameters:
     # This add-on's options, typed from the hint XenForo writes, so a misspelt name is reported.
     stubFiles:
         - _output/option_hint.php
+
