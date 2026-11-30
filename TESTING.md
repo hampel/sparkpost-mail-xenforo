@@ -122,6 +122,11 @@ What the suite settles that used to need a person or a sandbox:
 - **Which mail is transactional.** `TransactionalMarkingTest` drives XenForo's own mailer, welcome
   service and mass-email job and reads the flag off the sent message: transactional by default,
   non-transactional for the welcome and mass emails. Each case fails with its opt-out removed.
+- **The admin flow.** `tests/Feature/AdminControllersTest.php` dispatches the routes as an
+  administrator: choosing SparkPost returns the add-on's form and any other transport is left to
+  core, saving writes the keys into core's `emailTransport` option and refuses a `GET`, and the
+  Tools test page renders and requires the `option` permission. It acts as user id 0, so XenForo
+  writes no admin log row, and the option save is a mocked repository.
 - **Both halves of the Monolog soft dependency.** `LoggerFallbackTest` covers the add-on present
   and absent; the present half uses a fake container key rather than loading that add-on, which
   would collide with its vendored PHPUnit.
@@ -217,11 +222,9 @@ path a current user takes.
 
 ## Needs a human
 
-- **The email transport options page, as a person sees it.** Whether the choice reads correctly,
-  whether selecting it reaches the API key form, and whether saving round-trips. The *mechanical*
-  half of this moved to `Automated` — that both modifications still apply is now asserted by the
-  suite — so what is left is the form flow and how it looks. The flow itself is automatable with
-  the test framework's `dispatch()` and is the obvious next addition; the appearance is not.
+- **The email transport options page, as a person sees it.** Whether the SparkPost choice and its
+  form read correctly. That both modifications apply, that choosing SparkPost reaches the form and
+  that saving writes the option are all in `Automated` now; what is left is how it looks.
 - **A real send through the ACP test page** (Checks & Tests → Test SparkPost Mail), against a live
   SparkPost account. Nothing offline proves the API key, the sending domain, or that a message
   actually leaves. Check both transactional and non-transactional, since they take different
