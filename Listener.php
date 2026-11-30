@@ -41,9 +41,18 @@ class Listener
             // The channel name is load-bearing beyond this call. Monolog 5.x takes a per-channel
             // minimum level in config.php keyed on exactly this string, so renaming it silently
             // detaches whatever a forum owner has set and splits the add-on's log history.
-            return method_exists($monolog, 'channel')
-                ? $monolog->channel('sparkpost')
-                : $monolog->newChannel('sparkpost');
+            if (is_object($monolog) && method_exists($monolog, 'channel'))
+            {
+                return $monolog->channel('sparkpost');
+            }
+
+            if (is_object($monolog) && method_exists($monolog, 'newChannel'))
+            {
+                return $monolog->newChannel('sparkpost');
+            }
+
+            // neither: something else answers to 'monolog', and no logger beats a fatal on boot
+            return new NullLogger();
         };
 	}
 

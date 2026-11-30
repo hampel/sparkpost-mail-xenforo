@@ -51,6 +51,22 @@ class LoggerFallbackTest extends TestCase
 	}
 
 	/**
+	 * Something else bound to 'monolog' - an unrelated add-on's service of the same name - offers
+	 * neither channel method. Calling one regardless was a fatal on every request that logs, so the
+	 * add-on falls back to no logging, as it does when Monolog is absent.
+	 */
+	public function test_a_monolog_binding_with_no_channel_method_falls_back_to_the_null_logger(): void
+	{
+		$container = $this->app()->container();
+		$container->offsetUnset('sparkpostmail.log');
+		$container['monolog'] = function() { return new \stdClass(); };
+
+		Listener::appSetup($this->app());
+
+		$this->assertInstanceOf(NullLogger::class, $this->app()->container('sparkpostmail.log'));
+	}
+
+	/**
 	 * The other side of the fallback, which lost its coverage when the suite moved to test
 	 * framework 5.x: $addonsToLoad now filters code event listeners, so Hampel/Monolog's
 	 * app_setup never runs and the monolog container key is never registered. Every test is
