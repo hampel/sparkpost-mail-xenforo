@@ -1,0 +1,30 @@
+<?php namespace Tests\Unit;
+
+use Hampel\SparkPostMail\Job\FetchMessageEventsJob;
+use Hampel\SparkPostMail\Job\ProcessMessageEventsJob;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/**
+ * XenForo's job manager hands each job the number of times it has already been attempted, which
+ * its retry back-off reads. Up to 5.1.1 AbstractLoggingJob took the count and did not pass it on,
+ * so every attempt read as the first.
+ */
+class JobAttemptsTest extends TestCase
+{
+	public static function jobs(): array
+	{
+		return [
+			'fetch'   => [FetchMessageEventsJob::class],
+			'process' => [ProcessMessageEventsJob::class],
+		];
+	}
+
+	#[DataProvider('jobs')]
+	public function test_the_attempt_count_reaches_the_job(string $class)
+	{
+		$job = $this->app()->job($class, 1, [], 3);
+
+		$this->assertSame(3, $job->getPreviousAttempts());
+	}
+}

@@ -12,7 +12,7 @@ abstract class AbstractLoggingJob extends AbstractJob
 
     public function __construct(App $app, $jobId, array $data = [], int $previousAttempts = 0)
     {
-        parent::__construct($app, $jobId, $data);
+        parent::__construct($app, $jobId, $data, $previousAttempts);
 
         $this->setLogger($app->container('sparkpostmail.log'));
         $this->setContext(['jobId' => $jobId, 'job' => get_class($this)]);
