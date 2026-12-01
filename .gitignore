@@ -3,5 +3,5 @@ vendor/
 _releases/
 .phpunit.result.cache
 .phpunit.cache/
-CLAUDE.local.md
+*.local.md
 /.phpstan.cache/

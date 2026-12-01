@@ -58,15 +58,10 @@ extends, use native types freely. Values that arrive untyped - container entries
 decoded SparkPost payloads - are narrowed where they enter: `EmailBounce\Payload` reads every
 payload field, and the container lookups carry the inline `@var` XenForo itself uses.
 
-**The 3.x suite is gone.** It was written against the `sparkpost/sparkpost` implementation and
-every one of its tests referenced classes the 4.0 rewrite deleted, so it was removed rather than
-repaired. What replaced it covers the seams with a history of defects — the API date/URI helpers
-(the 2.1.1 paging-prefix fix), the fetch window (the 2.1.4 minimum-width fix), the cron
-enable-guards, the Monolog-absent logger fallback, bounce classification and fetch paging.
-
-`MessageEventService` is covered end to end — message-type dispatch, bounce classification, the
-campaign-prefix unsubscribe routing and both of its fallbacks, and the batch loop — and
-`ProcessMessageEventsJob`'s sizing is covered around it.
+The suite covers the seams with a history of defects — the API date/URI helpers, the fetch window,
+the cron enable-guards, the Monolog-absent logger fallback, bounce classification and fetch paging
+— and `MessageEventService` end to end: message-type dispatch, the campaign-prefix unsubscribe
+routing and both of its fallbacks, and the batch loop.
 
 **Test the add-on's side of a core call, not the core call.** `calculateOptimalBatch()` is
 `XF\Job\AbstractJob`'s, so `ProcessBatchSizingTest` asserts the arguments and what is done with
@@ -92,19 +87,14 @@ so a placeholder test is what the directory needs.
 0 whatever PHPUnit did — that mismeasurement turned an abort into an apparent silent pass in this
 add-on's own trial report. `phpunit >/dev/null; echo $?` is the check.
 
-Four things that cost time here, worth knowing before adding tests:
+Worth knowing before adding tests:
 
-- **`mockRepository()` needs the XF short name, not the class name.** `getRepository()` normalises
-  its argument (`classToString`, then strip the trailing `Repository`), so `MessageEventRepository::class`
-  is stored under a key the lookup never asks for and the mock silently does not apply. Use
-  `'Hampel\SparkPostMail:MessageEvent'`, or avoid the problem — `MessageEventWindowTest` seeds
-  `fakesSimpleCache()` instead, which exercises the real repository as a bonus.
+- **Mock repositories by the XF short name**, `'Hampel\SparkPostMail:MessageEvent'`. The test
+  framework has normalised a class name since 4.0, but the short name is the form the suite uses.
+  `MessageEventWindowTest` seeds `fakesSimpleCache()` instead, which exercises the real repository.
 - **`mockDatabase()` rebuilds the entity manager and discards repository mocks.** Anything
   registered by `mockRepository()` before it is silently dropped and the real repository runs, so
-  mock the database first. **The `fetchAll`-must-return-an-array half no longer applies.** It was
-  there because rebuilding the entity manager re-ran the `$addonsToLoad` listener query through the
-  mock; test framework 5.0 resolves the extension while booting instead. Measured on 5.25.0 —
-  `ProcessEventsLoopTest` passes with its `fetchAll` returning null.
+  mock the database first.
 - **`mockService()` replaces the container's whole `service` factory**, so every later
   `app()->service()` call returns a mock — resolve the service under test before calling it. Give
   it the full class name after the colon (`Hampel\SparkPostMail:MessageEventService`): the short
@@ -259,14 +249,12 @@ a complaint is a blunt instrument, usually "I don't want this newsletter", and s
 transactional mail too would cut the member off from password resets and their own watched content
 on one click. Decided by Simon on 2026-10-26.
 
-**Up to 5.1.0 a complaint did nothing at all, and it read as though it was a bounce.** It was routed
-through `processBounce()`, but a complaint carries no `bounce_class`: every captured payload in
-`tests/mock/` has `fbtype: abuse` and no class, so it parsed as `0`, which is no `BounceClass` case,
-and the event was logged as `unknown` with no action. SparkPost suppresses a complaining address on
-its side, so the member stopped getting mail while the forum kept trying to send it and nothing
-here recorded why. The test that covered it set `bounceClass = 10` first, a value no complaint has,
-so it proved the routing and hid the behaviour. Its replacement,
-`test_a_real_spam_complaint_stops_non_transactional_mail_only`, drives the real payload shape.
+**A complaint carries no `bounce_class`**, so it must never be routed through `processBounce()`:
+up to 5.1.0 it was, parsed as `0`, and was logged as `unknown` with no action. Every captured
+payload in `tests/mock/` has `fbtype: abuse` and no class, and
+`test_a_real_spam_complaint_stops_non_transactional_mail_only` drives that real shape. Do not set
+a bounce class on a complaint fixture; the old test did, and proved the routing while hiding the
+behaviour.
 
 **This is a first answer, not a settled one — revisit it.** Open questions for a future cycle:
 
@@ -289,10 +277,9 @@ email was never sent. `processGenerationFailure()` logs it at `warning` with `us
 nothing to the member: the fault is in the content, not in their address. It runs whether or not
 the recipient is a member. The address is left out of the log line; the bounce-log row has it.
 
-**Up to 5.1.0 the add-on could not see these at all.** The type had an `ignore` branch, but the
-fetch list did not include it, so the branch was dead and a test pinned it. The list is now
-`message_event_types` rather than `bounce.message_event_types`, since it is no longer only bounces;
-`getBounceMessageEventTypes()` survives as a deprecated alias of `getMessageEventTypes()`.
+**A handler is dead unless its type is in the fetch list**, which is how generation failures went
+unseen up to 5.1.0. The list is `message_event_types`; `getBounceMessageEventTypes()` survives as
+a deprecated alias of `getMessageEventTypes()`.
 
 **The usual cause is template syntax in member content.** SparkPost runs its template language over
 inline `html`, `text` and `subject` whatever the transmission carries - there is no option to turn
@@ -319,12 +306,10 @@ each brace in it, so the characters either side of a macro are never braces. `Te
 asserts that property and the round trip, and was mutation-checked against both a `strtr()` of
 the pairs and a sequential `str_replace()`.
 
-**The display names are the reason the escaping moved into the transport.** The add-on's own
-listener covered only the subject and bodies, and on 2026-11-03 the package session measured that
-the From, Cc and Reply-To names and custom headers are templated too, quoted or not. XenForo's
-contact form puts a name the visitor typed into the From and Reply-To, so `{{x.y}}` there killed
-the send. The transport cannot be escaped twice: the add-on's listener and `Mail\TemplateSyntax`
-are both gone, and escaping is not idempotent, so do not add a listener back alongside the flag.
+**Do not add an escaping listener back alongside the flag.** Escaping is not idempotent, so a
+message escaped twice arrives with visible macros. The add-on's own listener was removed when the
+escaping moved into the transport, because the From, Cc and Reply-To names and custom headers are
+templated too, and XenForo's contact form puts a visitor-typed name into From and Reply-To.
 
 **The To display name is not escaped, and must not be: SparkPost does not render `header_to` as a
 template.** Measured by real sends through `hampel/sparkpost-transport`'s `templating` exercise on
@@ -337,17 +322,12 @@ only a comma outright, and the `usernameValidation` regex is empty by default, s
 delivered intact. Bcc names never reach SparkPost: the transport sends to the envelope recipients,
 which carry no names.
 
-**The escaper was written here first, then ported upstream.** It went to `hampel/sparkpost` 1.2.0 as
-`Transmission::escapeTemplateSyntax()`, and the transport's flag needs `hampel/sparkpost-transport`
-1.1.0, which is why the constraints are `^1.2.1` and `^1.1`. `TemplateSyntaxTest` asserts the
-escaped fields through the converter the sub-container builds, by reflection, and keeps its own
-copy of the macro table, so it checks the output against SparkPost's documented macros rather than
-against the package's. Building the converter with the flag off fails five tests.
-
-**All three macro widths are measured.** The single and triple ones appear only for three or more
-braces in a row, or a lone brace inside a run such as `{{}`. They were run through the previewer on
-2026-11-02: `{{contact.name}}`, `{{{contact.name}}}`, `{{}`, `{}}` and `x}}}`, once escaped, each
-rendered exactly as the input in both text and html.
+**The escaper lives upstream**, as `hampel/sparkpost` 1.2.0's `Transmission::escapeTemplateSyntax()`,
+behind `hampel/sparkpost-transport` 1.1.0's flag — hence the constraints `^1.2.1` and `^1.1`.
+`TemplateSyntaxTest` asserts the escaped fields through the converter the sub-container builds,
+and keeps its own copy of the macro table, so it checks against SparkPost's documented macros
+rather than the package's. All three macro widths were run through the previewer on 2026-11-02 and
+rendered exactly as the input.
 
 **A message carrying substitution data is left alone.** That means someone is using SparkPost
 templating deliberately through `SparkPostEmail::setSubstitutionData()`; this add-on never does,
@@ -365,16 +345,11 @@ answers that event by building the transport. `XF\Container::offsetGet()` caches
 closure returns, so the second pass rebuilds instead of reusing and the recursion runs until the
 stack is exhausted — `Maximum call stack size ... Infinite recursion?` at `XF/Container.php:29`.
 
-**5.0.0 shipped this and production hit it within the hour.** 4.0.1 could not: its transport took
-an API key and an HTTP client, and only the `api` entry — used by the jobs — called `setLogger()`.
-The package's transport and client both take a `LoggerInterface`, which is what moved the logger
-onto the branch the mailer builds.
-
-**Both halves are absent on a development install**, which is why the whole test suite, an audit
-and a sandbox upgrade all missed it: `monologSendEmail` defaults to disabled, so no mail handler
-is pushed, and a dev board rarely selects SparkPost. `TransportLoggerCycleTest` reproduces it
-without Monolog by binding `sparkpostmail.log` to a closure that builds the mailer, and counts
-re-entry rather than letting the stack overflow take the PHPUnit process with it.
+**5.0.0 shipped this and production hit it within the hour.** Both halves are absent on a
+development install — `monologSendEmail` defaults to disabled, and a dev board rarely selects
+SparkPost — which is why the suite, an audit and a sandbox upgrade all missed it.
+`TransportLoggerCycleTest` reproduces it without Monolog by binding `sparkpostmail.log` to a
+closure that builds the mailer, and counts re-entry rather than overflowing the stack.
 
 **Every `log()` this add-on implements takes untyped parameters and returns `void`**, and that one
 signature is what satisfies both psr/log versions it will meet. XF's autoloader registers first, so
@@ -438,27 +413,17 @@ That raises only the named channel and leaves every other at the section's level
 at another add-on no longer turns this one up. It is config-only, deliberately — Monolog's README
 says it belongs in a file someone has to edit to undo rather than on the options page.
 
-**Before 1.1.1 this line carried the whole transmission**, subject and HTML and text verbatim.
-Measured on 2026-10-01: an hour at `debug` logged each outgoing email with a 12,222-character HTML
-body, so every notification body, password-reset link and email-confirmation link went into the
-log store. On the `Hampel/Monolog` of the time the minimum level was **global to the forum**, so it
-could not be scoped away — which is how it happened, during a trial aimed at a different add-on.
-Reported on 2026-10-03 and fixed on 2026-10-04. Monolog 5.x has since added the per-channel level
-above, so that half of the trap is gone.
-
-Two things survive the fix. **Records written before it are still in the store** and ageing out on
-their own. And the lesson, which is the reusable half: **a mocked logger asserts nothing about
-whether it should have been handed what it was handed**, so no suite here could have caught it —
-it was found by reading what had been shipped.
-
-The `error` path was the same shape at a level production actually writes, and is fixed in the same
-release: `Connection.php` logged the whole response body, and now logs `status`, `method`, `uri`,
-the parsed `errors[]`, `body_length` and `content_type`.
+**Before 1.1.1 this line carried the whole transmission**, subject and bodies verbatim, so an hour
+at `debug` on 2026-10-01 put password-reset and email-confirmation links into the log store. The
+`error` path did the same with the response body; `Connection.php` now logs `status`, `method`,
+`uri`, the parsed `errors[]`, `body_length` and `content_type`. **A mocked logger asserts nothing
+about whether it should have been handed what it was handed**, so no suite could have caught it: it
+was found by reading what had been shipped. Read the log output when you change a log call.
 
 ### `$this->api` is the SubContainer, not the API client
 
-`ApiAwareTrait::$api` holds `SubContainer\SparkPost` (the `sparkpostmail.api` container key). The raw
-The package client is behind `->sparkpost()` on that. The fetch job asks the sub-container for
+`ApiAwareTrait::$api` holds `SubContainer\SparkPost` (the `sparkpostmail.api` container key). The
+package's client is behind `->sparkpost()` on that. The fetch job asks the sub-container for
 `buildEventQuery()` rather than assembling the query itself, because that is where the batch-size
 option and the watermark are applied.
 
@@ -489,20 +454,11 @@ decision to the adapter.
   Do not drop them for being unused, and do not "modernise" them to the current major. An audit that
   greps for unused dependencies will flag all five every time; this paragraph is the answer.
 - **On a dependency bump, read the package's `CHANGELOG.md` before working out what changed.**
-  `hampel/sparkpost` and `hampel/sparkpost-transport` ship theirs inside the distribution, so once
-  `composer update` has run they are sitting at `vendor/hampel/<package>/CHANGELOG.md`. Their
-  breaking changes are the kind nothing static catches — 0.4.0 added a `BounceClassification` case,
-  which turned the exhaustive `match` in `processBounce()` into an `UnhandledMatchError` at runtime,
-  inside whatever job was processing events. Diffing the installed `src/` against the previous
-  version, or relying on a summary from elsewhere, reconstructs a document you already have.
-
-  **Being on 1.x does not rule that out, so read every minor's entry.** The package's own
-  stability statement, added in 1.1.0, is that `BounceClass` and `EventType` **gain cases in a
-  minor**, and that a `match` over either therefore needs a `default` arm. It does not say which
-  way `BounceClassification` goes, which is the enum `processBounce()` matches over — so that
-  match now has a `default` arm too, and a new classification is a red test rather than a fatal
-  job. See *Transactional vs non-transactional* above for what the arm does and why it does
-  nothing.
+  `hampel/sparkpost` and `hampel/sparkpost-transport` ship theirs at
+  `vendor/hampel/<package>/CHANGELOG.md`. Their breaking changes are the kind nothing static
+  catches — 0.4.0 added a `BounceClassification` case, which was an `UnhandledMatchError` inside
+  the processing job. **Read every minor's entry even on 1.x**: the package's stability statement
+  is that `BounceClass` and `EventType` gain cases in a minor.
 - **Under a tilde, the third digit changes the meaning; under a caret it does not.** Both packages
   are pinned with a caret — `hampel/sparkpost` at `^1.2.1` and `hampel/sparkpost-transport` at
   `^1.1` since 5.1.1, for the escaping — and `^1.0` is `>=1.0.0 <2.0.0`, identical to `^1.0.0`.
@@ -513,9 +469,6 @@ decision to the adapter.
 - **`tests/mock/*.json` are real SparkPost payloads and are load-bearing.** The paged pair
   (`message-events-initial` + `message-events-page2`) is what `FetchPagingTest` drives the job
   through; this board has no bounce events, so paging cannot be exercised against the live API.
-- **Mock repositories by XF short name, not class name.** `getRepository()` normalises its
-  argument, so `MessageEventRepository::class` registers a mock nothing looks up and the real
-  repository runs — a zero-call count, not an error. Use `'Hampel\SparkPostMail:MessageEvent'`.
 - **Incompatible with `Hampel/WndSparkPost`.** `Setup::checkRequirements` hard-fails if that adapter is
   installed — its What's New Digest handling moved in-house at 3.1.0 (`WhatsNewDigest/Job/SendDigest`).
 - **`Hampel/SparkPost` is the Swiftmailer-era predecessor**, still on disk in `src/addons/`. It is a
@@ -526,5 +479,8 @@ decision to the adapter.
 - **`Test/` and `tests/` are different things.** `Test/` is production code — the admin
   Tools > Test SparkPost Mail page, instantiated through the `sparkpostmail.test` container factory
   registered in `appAdminSetup`. `tests/` is the PHPUnit suite.
-- **Root `*.md` does not ship.** `build.json` moves them into `_build/` and deletes `tests/`,
-  `phpunit.xml` and `TESTING.md` from the release, so this file is safe where it is.
+- **Only `README.md`, `CHANGELOG.md` and `LICENSE.md` reach the zip root.** `build.json` deletes
+  `CLAUDE.md`, `TESTING.md`, every `*.local.md`, `tests/` and `phpunit.xml` before its `mv` of the
+  remaining `*.md`, so a new dev-only markdown file at the root ships unless it is added to that
+  `rm` line, ahead of the `mv`. `*.local.md` is also gitignored: it is where machine-specific notes
+  and the running history live.
