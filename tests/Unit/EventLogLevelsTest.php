@@ -133,14 +133,14 @@ class EventLogLevelsTest extends TestCase
 		$records = array_values(array_filter($this->logger->records, fn ($r) => $r[1] === 'Processing spam complaint'));
 		$this->assertCount(1, $records);
 		$this->assertSame('info', $records[0][0]);
-		$this->assertSame(1, $records[0][2]['user_id']);
+		$this->assertSame(42, $records[0][2]['user_id']);
 		$this->assertArrayNotHasKey('username', $records[0][2]);
 	}
 
 	protected function event(string $type): \Hampel\SparkPostMail\EmailBounce\ParsedMessage
 	{
 		$user = $this->app()->em()->create(\XF\Entity\User::class);
-		$user->setTrusted('user_id', 1);
+		$user->setTrusted('user_id', 42);
 		$user->username = 'probe';
 
 		$event = new \Hampel\SparkPostMail\EmailBounce\ParsedMessage();

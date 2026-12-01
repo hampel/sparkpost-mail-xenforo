@@ -240,7 +240,7 @@ class UnsubscribeRoutingTest extends TestCase
 	protected function event(?string $campaign, bool $transactional): ParsedMessage
 	{
 		$user = $this->app()->em()->create(\XF\Entity\User::class);
-		$user->setTrusted('user_id', 1);
+		$user->setTrusted('user_id', 42);
 		$user->username = 'probe';
 
 		$event = new ParsedMessage();

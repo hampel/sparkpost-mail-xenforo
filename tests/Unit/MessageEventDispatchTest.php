@@ -72,7 +72,7 @@ class MessageEventDispatchTest extends TestCase
 
 		$this->assertCount(1, $warnings, 'a generation failure must not be silent');
 		$this->assertSame('SparkPost could not generate a message - it was not sent', $warnings[0][1]);
-		$this->assertSame($member ? 1 : null, $warnings[0][2]['user_id']);
+		$this->assertSame($member ? 42 : null, $warnings[0][2]['user_id']);
 		$this->assertSame('activity_summary', $warnings[0][2]['campaign']);
 		$this->assertSame('7208279462158093431', $warnings[0][2]['transmission_id']);
 		$this->assertStringContainsString("substitution value 'contact'", $this->digString($warnings, 0, 2, 'reason'));
@@ -166,7 +166,7 @@ class MessageEventDispatchTest extends TestCase
 		$this->mockRepository('Hampel\SparkPostMail:MessageEvent', function ($mock)
 		{
 			$mock->expects()->logBounceMessage(
-				m::any(), 'spam_complaint', 'unsubscribe', 1, 'recipient@example.com', m::any(), 0, m::any()
+				m::any(), 'spam_complaint', 'unsubscribe', 42, 'recipient@example.com', m::any(), 0, m::any()
 			);
 		});
 
@@ -333,7 +333,7 @@ class MessageEventDispatchTest extends TestCase
 	protected function event(string $type): ParsedMessage
 	{
 		$user = $this->app()->em()->create(\XF\Entity\User::class);
-		$user->setTrusted('user_id', 1);
+		$user->setTrusted('user_id', 42);
 		$user->username = 'probe';
 
 		$event = new ParsedMessage();
